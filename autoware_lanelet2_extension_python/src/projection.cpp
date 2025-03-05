@@ -25,7 +25,7 @@
 
 #include <memory>
 
-BOOST_PYTHON_MODULE(_autoware_lanelet2_extension_python_boost_python_projection)
+BOOST_PYTHON_MODULE(_lanelet2_extension_python_boost_python_projection)
 {
   namespace bp = boost::python;
 

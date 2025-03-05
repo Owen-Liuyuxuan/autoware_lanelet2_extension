@@ -3,7 +3,6 @@ import lanelet2.core
 import numpy as np
 
 # from rclpy.serialization import deserialize_message
-from rclpy.serialization import serialize_message
 
 laneletLayer = _utility_cpp.laneletLayer
 subtypeLanelets = _utility_cpp.subtypeLanelets

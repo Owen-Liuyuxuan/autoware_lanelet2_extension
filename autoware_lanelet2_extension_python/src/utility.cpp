@@ -282,7 +282,7 @@ BOOST_PYTHON_FUNCTION_OVERLOADS(
   getPrecedingLaneletSequences_overload, lanelet::utils::query::getPrecedingLaneletSequences, 3, 4)
 // NOLINTEND(google-explicit-constructor)
 
-BOOST_PYTHON_MODULE(_autoware_lanelet2_extension_python_boost_python_utility)
+BOOST_PYTHON_MODULE(_lanelet2_extension_python_boost_python_utility)
 {
   /*
    * utilities.cpp

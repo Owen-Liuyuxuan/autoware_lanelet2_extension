@@ -92,7 +92,7 @@ std::string repr(const lanelet::RegulatoryElementConstPtrs & regulatory_elements
   return repr(bp::list(regulatory_elements));
 }
 
-BOOST_PYTHON_MODULE(_autoware_lanelet2_extension_python_boost_python_regulatory_elements)
+BOOST_PYTHON_MODULE(_lanelet2_extension_python_boost_python_regulatory_elements)
 {
   // autoware_traffic_light
   bp::class_<
