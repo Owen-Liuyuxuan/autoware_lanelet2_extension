@@ -44,7 +44,7 @@ def getLaneletsWithinRange(lanelets, point, rng):
         rng: Search radius
     """
     if isinstance(point, np.ndarray):
-        return _utility_cpp.getLaneletsWithinRange_array(lanelets, point, rng)
+        return _utility_cpp.getLaneletsWithinRange_point(lanelets, np.array(point, dtype=np.double).tobytes(), rng)
     if isinstance(point, lanelet2.core.BasicPoint2d):
         return _utility_cpp.getLaneletsWithinRange(lanelets, point, rng)
     raise TypeError("argument point must be numpy array or BasicPoint2d")
@@ -61,7 +61,7 @@ def getLaneChangeableNeighbors(*args):
     if len(args) == 2 and isinstance(args[1], lanelet2.core.Lanelet):
         return _utility_cpp.getLaneChangeableNeighbors(args[0], args[1])
     if len(args) == 3 and isinstance(args[2], np.ndarray):
-        return _utility_cpp.getLaneChangeableNeighbors_array(args[0], args[1], args[2])
+        return _utility_cpp.getLaneChangeableNeighbors_point(args[0], args[1], np.array(args[2], dtype=np.double).tobytes())
     raise TypeError("Invalid arguments")
 
 
@@ -76,7 +76,7 @@ def getAllNeighbors(*args):
     if len(args) == 2 and isinstance(args[1], lanelet2.core.Lanelet):
         return _utility_cpp.getAllNeighbors(args[0], args[1])
     if len(args) == 3 and isinstance(args[2], np.ndarray):
-        return _utility_cpp.getAllNeighbors_array(args[0], args[1], args[2])
+        return _utility_cpp.getAllNeighbors_point(args[0], args[1], np.array(args[2], dtype=np.double).tobytes())
     raise TypeError("Invalid arguments")
 
 
@@ -91,7 +91,7 @@ def getClosestLanelet(lanelets, pose):
         lanelets: List of lanelets to search
         pose: numpy array [x,y,z,yaw]
     """
-    return _utility_cpp.getClosestLanelet_array(lanelets, pose)
+    return _utility_cpp.getClosestLanelet(lanelets, np.array(pose, dtype=np.double).tobytes())
 
 
 def getClosestLaneletWithConstrains(lanelets, pose, closest_lanelet, dist_threshold, yaw_threshold):
@@ -104,8 +104,8 @@ def getClosestLaneletWithConstrains(lanelets, pose, closest_lanelet, dist_thresh
         dist_threshold: Maximum allowed distance
         yaw_threshold: Maximum allowed yaw difference
     """
-    return _utility_cpp.getClosestLaneletWithConstrains_array(
-        lanelets, pose, closest_lanelet, dist_threshold, yaw_threshold
+    return _utility_cpp.getClosestLaneletWithConstrains_point(
+        lanelets, np.array(pose, dtype=np.double).tobytes(), closest_lanelet, dist_threshold, yaw_threshold
     )
 
 
@@ -116,10 +116,10 @@ def getCurrentLanelets(lanelets, point_or_pose):
         lanelets: List of lanelets to search
         point_or_pose: numpy array [x,y,z] or [x,y,z,yaw]
     """
-    if len(point_or_pose) == 2:
-        return _utility_cpp.getCurrentLanelets_point_array(lanelets, point_or_pose)
     if len(point_or_pose) == 3:
-        return _utility_cpp.getCurrentLanelets_pose_array(lanelets, point_or_pose)
+        return _utility_cpp.getCurrentLanelets_point(lanelets, np.array(point_or_pose, dtype=np.double).tobytes())
+    if len(point_or_pose) == 4:
+        return _utility_cpp.getCurrentLanelets_pose(lanelets, np.array(point_or_pose, dtype=np.double).tobytes())
     raise TypeError("point_or_pose must be [x,y] or [x,y,z,yaw] numpy array")
 
 

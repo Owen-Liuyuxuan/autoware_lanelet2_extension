@@ -41,7 +41,7 @@ def getArcCoordinates(lanelet_sequence, pose: np.ndarray):
         lanelet_sequence: Sequence of lanelets
         pose: numpy array [x, y, z, yaw] representing position and orientation
     """
-    return _utility_cpp.getArcCoordinates(lanelet_sequence, pose.tobytes())
+    return _utility_cpp.getArcCoordinates(lanelet_sequence, np.array(pose, dtype=np.double).tobytes())
 
 
 getClosestSegment = _utility_cpp.getClosestSegment
@@ -54,7 +54,7 @@ def getLaneletAngle(lanelet, point: np.ndarray):
         lanelet: Lanelet object
         point: numpy array [x, y, z] representing 3D point
     """
-    return _utility_cpp.getLaneletAngle(lanelet, point.tobytes())
+    return _utility_cpp.getLaneletAngle(lanelet, np.array(point, dtype=np.double).tobytes())
 
 
 def isInLanelet(pose, lanelet, radius=0.0):
@@ -64,7 +64,7 @@ def isInLanelet(pose, lanelet, radius=0.0):
         lanelet: Lanelet object
         radius: float
     """
-    return _utility_cpp.isInLanelet(pose.tobytes(), lanelet, radius)
+    return _utility_cpp.isInLanelet(np.array(pose, dtype=np.double).tobytes(), lanelet, radius)
 
 
 def getClosestCenterPose(lanelet, point: np.ndarray):
@@ -75,7 +75,7 @@ def getClosestCenterPose(lanelet, point: np.ndarray):
     Returns:
         numpy array [x, y, z, yaw] representing position and orientation
     """
-    pose_array = _utility_cpp.getClosestCenterPose(lanelet, point.tobytes())
+    pose_array = _utility_cpp.getClosestCenterPose(lanelet, np.array(point, dtype=np.double).tobytes())
     return np.array(pose_array)  # Returns [x, y, z, yaw]
 
 
@@ -85,7 +85,7 @@ def getLateralDistanceToCenterline(lanelet, pose):
         lanelet: Lanelet object
         pose: numpy array [x, y, z, yaw] representing position and orientation
     """
-    return _utility_cpp.getLateralDistanceToCenterline(lanelet, pose.tobytes())
+    return _utility_cpp.getLateralDistanceToCenterline(lanelet, np.array(pose, dtype=np.double).tobytes())
 
 
 def getLateralDistanceToClosestLanelet(lanelet_sequence, pose):
@@ -94,4 +94,4 @@ def getLateralDistanceToClosestLanelet(lanelet_sequence, pose):
         lanelet_sequence: Sequence of lanelets
         pose: numpy array [x, y, z, yaw] representing position and orientation
     """
-    return _utility_cpp.getLateralDistanceToClosestLanelet(lanelet_sequence, pose.tobytes())
+    return _utility_cpp.getLateralDistanceToClosestLanelet(lanelet_sequence, np.array(pose, dtype=np.double).tobytes())

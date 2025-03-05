@@ -74,7 +74,7 @@ def test_utility_utilities(lanelet_map, routing_graph):
     print(f"""{utilities.getLaneletLength3d(lanelet108)=}""")
     print(f"""{utilities.getLaneletLength3d(lanelet108_seq)=}""")
 
-    search_pose = np.array([3685.0, 73750.0, 0], dtype=np.double)
+    search_pose = np.array([3685.0, 73750.0, 0, 0], dtype=np.double) #[x, y, z, yaw]
     arc_coords = utilities.getArcCoordinates(lanelet108_seq, search_pose)
     print(
         f"""utilities.getArcCoordinates(lanelet108_seq, search_pose) = (length: {arc_coords.length}, distance: {arc_coords.distance})"""
@@ -82,7 +82,7 @@ def test_utility_utilities(lanelet_map, routing_graph):
     closest_lanelet = query.getClosestLanelet(lanelet108_seq, search_pose)
     assert closest_lanelet.id == 156
     closest_segment = utilities.getClosestSegment(
-        lanelet2.core.BasicPoint2d(x=search_pose.position.x, y=search_pose.position.y),
+        lanelet2.core.BasicPoint2d(x=search_pose[0], y=search_pose[1]), #x,y
         closest_lanelet.centerline,
     )
     ax = fig.add_subplot(1, 3, 3)
@@ -91,15 +91,15 @@ def test_utility_utilities(lanelet_map, routing_graph):
     plot_linestring(closest_lanelet.rightBound, ax, "orange", "--", "156 right")
     plot_linestring(closest_lanelet.centerline, ax, "cyan", "--", "156 center")
     plot_linestring(closest_segment, ax, "red", "-", "closest segment", linewidth=2)
-    ax.scatter([search_pose.position.x], [search_pose.position.y], marker="o", label="search_pose")
+    ax.scatter([search_pose[0]], [search_pose[1]], marker="o", label="search_pose")
 
-    print(f"""{utilities.getLaneletAngle(closest_lanelet, search_pose.position)=}""")
+    print(f"""{utilities.getLaneletAngle(closest_lanelet, search_pose[0:3])=}""") #x, y, z
     print(f"""{utilities.isInLanelet(search_pose, closest_lanelet)=}""")
     print(f"""{utilities.isInLanelet(search_pose, closest_lanelet, 5.0)=}""")
-    closest_center_pose = utilities.getClosestCenterPose(closest_lanelet, search_pose.position)
+    closest_center_pose = utilities.getClosestCenterPose(closest_lanelet, search_pose[0:3])
     ax.scatter(
-        [closest_center_pose.position.x],
-        [closest_center_pose.position.y],
+        [closest_center_pose[0]],
+        [closest_center_pose[1]],
         marker="o",
         label="closest_center_pose",
     )
@@ -140,11 +140,8 @@ def test_utility_query(lanelet_map, routing_graph):
     lanelet56_centerline_center = np.sum([p.basicPoint() for p in lanelet56.centerline]) * (
         1.0 / len(lanelet56.centerline)
     )
-    search_point = Point(
-        x=lanelet56_centerline_center.x,
-        y=lanelet56_centerline_center.y,
-        z=lanelet56_centerline_center.z,
-    )
+    search_point = np.array(
+        [lanelet56_centerline_center.x, lanelet56_centerline_center.y, 0.0], dtype=np.double)
     print(f"""{search_point=}""")
     print(f"""{[ll2.id for ll2 in query.getLaneletsWithinRange(lanelets, search_point, 15.0)]=}""")
     search_point_2d = lanelet2.core.BasicPoint2d(
@@ -163,8 +160,8 @@ def test_utility_query(lanelet_map, routing_graph):
     )
     print(f"""{[ll2.id for ll2 in query.getAllNeighborsLeft(routing_graph, lanelet56)]=}""")
     print(f"""{[ll2.id for ll2 in query.getAllNeighborsRight(routing_graph, lanelet56)]=}""")
-    search_pose = Pose()
-    search_pose.position = search_point
+    search_pose = np.zeros(4)
+    search_pose[0:3] = search_point
     print(
         f"""{(query.getClosestLanelet(lanelets, search_pose).id if query.getClosestLanelet(lanelets, search_pose) else None)=}"""
     )
@@ -181,7 +178,7 @@ if __name__ == "__main__":
     proj = test_projection()
     # https://docs.google.com/uc?export=download&id=1499_nsbUbIeturZaDj7jhUownh5fvXHd.
     # See https://autowarefoundation.github.io/autoware-documentation/main/tutorials/ad-hoc-simulation/planning-simulation/
-    lanelet_map = test_io("<path to lanelet2_map.osm>", proj)
+    lanelet_map = test_io("/home/ukenryu/Downloads/sample-map-planning/lanelet2_map.osm", proj)
 
     traffic_rules = lanelet2.traffic_rules.create(
         lanelet2.traffic_rules.Locations.Germany,
