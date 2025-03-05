@@ -14,7 +14,7 @@
 
 // NOLINTBEGIN(readability-identifier-naming)
 
-#include "autoware_lanelet2_extension/regulatory_elements/bus_stop_area.hpp"
+#include "lanelet2_extension/regulatory_elements/bus_stop_area.hpp"
 
 #include <boost/variant.hpp>
 

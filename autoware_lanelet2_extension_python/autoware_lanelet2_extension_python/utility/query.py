@@ -1,7 +1,6 @@
-import autoware_lanelet2_extension_python._autoware_lanelet2_extension_python_boost_python_utility as _utility_cpp
-from geometry_msgs.msg import Point
-from geometry_msgs.msg import Pose
+import autoware_lanelet2_extension_python._lanelet2_extension_python_boost_python_utility as _utility_cpp
 import lanelet2.core
+import numpy as np
 
 # from rclpy.serialization import deserialize_message
 from rclpy.serialization import serialize_message
@@ -38,57 +37,91 @@ stopSignStopLines = _utility_cpp.stopSignStopLines
 
 
 def getLaneletsWithinRange(lanelets, point, rng):
-    if isinstance(point, Point):
-        point_byte = serialize_message(point)
-        return _utility_cpp.getLaneletsWithinRange_point(lanelets, point_byte, rng)
+    """Get lanelets within range of a point.
+
+    Args:
+        lanelets: List of lanelets to search
+        point: Either lanelet2.core.BasicPoint2d or numpy array [x,y,z]
+        rng: Search radius
+    """
+    if isinstance(point, np.ndarray):
+        return _utility_cpp.getLaneletsWithinRange_array(lanelets, point, rng)
     if isinstance(point, lanelet2.core.BasicPoint2d):
         return _utility_cpp.getLaneletsWithinRange(lanelets, point, rng)
-    raise TypeError("argument point is neither BasicPoint2d nor Point")
+    raise TypeError("argument point must be numpy array or BasicPoint2d")
 
 
 def getLaneChangeableNeighbors(*args):
+    """Get lane-changeable neighbor lanelets.
+
+    Args:
+        graph: Routing graph
+        lanelet: Target lanelet
+        point: (Optional) numpy array [x,y,z] to search from
+    """
     if len(args) == 2 and isinstance(args[1], lanelet2.core.Lanelet):
         return _utility_cpp.getLaneChangeableNeighbors(args[0], args[1])
-    if len(args) == 3 and isinstance(args[2], Point):
-        point_byte = serialize_message(args[2])
-        return _utility_cpp.getLaneChangeableNeighbors_point(args[0], args[1], point_byte)
-    raise TypeError("argument number does not match or 3rd argument is not Point type")
+    if len(args) == 3 and isinstance(args[2], np.ndarray):
+        return _utility_cpp.getLaneChangeableNeighbors_array(args[0], args[1], args[2])
+    raise TypeError("Invalid arguments")
 
 
 def getAllNeighbors(*args):
+    """Get all neighbor lanelets.
+
+    Args:
+        graph: Routing graph
+        lanelet: Target lanelet
+        point: (Optional) numpy array [x,y,z] to search from
+    """
     if len(args) == 2 and isinstance(args[1], lanelet2.core.Lanelet):
         return _utility_cpp.getAllNeighbors(args[0], args[1])
-    if len(args) == 3 and isinstance(args[2], Point):
-        point_byte = serialize_message(args[2])
-        return _utility_cpp.getAllNeighbors_point(args[0], args[1], point_byte)
+    if len(args) == 3 and isinstance(args[2], np.ndarray):
+        return _utility_cpp.getAllNeighbors_array(args[0], args[1], args[2])
+    raise TypeError("Invalid arguments")
 
 
 getAllNeighborsLeft = _utility_cpp.getAllNeighborsLeft
 getAllNeighborsRight = _utility_cpp.getAllNeighborsRight
 
 
-def getClosestLanelet(lanelets, pose: Pose):
-    pose_byte = serialize_message(pose)
-    return _utility_cpp.getClosestLanelet(lanelets, pose_byte)
+def getClosestLanelet(lanelets, pose):
+    """Get closest lanelet to pose.
+
+    Args:
+        lanelets: List of lanelets to search
+        pose: numpy array [x,y,z,yaw]
+    """
+    return _utility_cpp.getClosestLanelet_array(lanelets, pose)
 
 
-def getClosestLaneletWithConstrains(
-    lanelets, pose: Pose, closest_lanelet, dist_threshold, yaw_threshold
-):
-    pose_byte = serialize_message(pose)
-    return _utility_cpp.getClosestLaneletWithConstrains(
-        lanelets, pose_byte, closest_lanelet, dist_threshold, yaw_threshold
+def getClosestLaneletWithConstrains(lanelets, pose, closest_lanelet, dist_threshold, yaw_threshold):
+    """Get closest lanelet with distance and yaw constraints.
+
+    Args:
+        lanelets: List of lanelets to search
+        pose: numpy array [x,y,z,yaw]
+        closest_lanelet: Reference lanelet
+        dist_threshold: Maximum allowed distance
+        yaw_threshold: Maximum allowed yaw difference
+    """
+    return _utility_cpp.getClosestLaneletWithConstrains_array(
+        lanelets, pose, closest_lanelet, dist_threshold, yaw_threshold
     )
 
 
-def getCurrentLanelets(lanelets, point: Point):
-    if isinstance(point, Point):
-        point_byte = serialize_message(point)
-        return _utility_cpp.getCurrentLanelets_point(lanelets, point_byte)
-    if isinstance(point, Pose):
-        pose_byte = serialize_message(point)
-        return _utility_cpp.getCurrentLanelets_pose(lanelets, pose_byte)
-    raise TypeError("argument number does not match or 2nd argument is not Point/Pose type")
+def getCurrentLanelets(lanelets, point_or_pose):
+    """Get current lanelets containing point/pose.
+
+    Args:
+        lanelets: List of lanelets to search
+        point_or_pose: numpy array [x,y,z] or [x,y,z,yaw]
+    """
+    if len(point_or_pose) == 2:
+        return _utility_cpp.getCurrentLanelets_point_array(lanelets, point_or_pose)
+    if len(point_or_pose) == 3:
+        return _utility_cpp.getCurrentLanelets_pose_array(lanelets, point_or_pose)
+    raise TypeError("point_or_pose must be [x,y] or [x,y,z,yaw] numpy array")
 
 
 getSucceedingLaneletSequences = _utility_cpp.getSucceedingLaneletSequences

@@ -1,9 +1,6 @@
-import autoware_lanelet2_extension_python._autoware_lanelet2_extension_python_boost_python_utility as _utility_cpp
-from geometry_msgs.msg import Point
-from geometry_msgs.msg import Pose
-from geometry_msgs.msg import Quaternion
+import autoware_lanelet2_extension_python._lanelet2_extension_python_boost_python_utility as _utility_cpp
 import lanelet2
-from rclpy.serialization import serialize_message
+import numpy as np
 
 combineLaneletsShape = _utility_cpp.combineLaneletsShape
 generateFineCenterline = _utility_cpp.generateFineCenterline
@@ -38,38 +35,63 @@ def getLaneletLength3d(*args):
     )
 
 
-def getArcCoordinates(lanelet_sequence, pose: Pose):
-    pose_byte = serialize_message(pose)
-    return _utility_cpp.getArcCoordinates(lanelet_sequence, pose_byte)
+def getArcCoordinates(lanelet_sequence, pose: np.ndarray):
+    """
+    Args:
+        lanelet_sequence: Sequence of lanelets
+        pose: numpy array [x, y, z, yaw] representing position and orientation
+    """
+    return _utility_cpp.getArcCoordinates(lanelet_sequence, pose.tobytes())
 
 
 getClosestSegment = _utility_cpp.getClosestSegment
 getPolygonFromArcLength = _utility_cpp.getPolygonFromArcLength
 
 
-def getLaneletAngle(lanelet, point: Point):
-    point_byte = serialize_message(point)
-    return _utility_cpp.getLaneletAngle(lanelet, point_byte)
+def getLaneletAngle(lanelet, point: np.ndarray):
+    """
+    Args:
+        lanelet: Lanelet object
+        point: numpy array [x, y, z] representing 3D point
+    """
+    return _utility_cpp.getLaneletAngle(lanelet, point.tobytes())
 
 
-def isInLanelet(pose: Pose, lanelet, radius=0.0):
-    pose_byte = serialize_message(pose)
-    return _utility_cpp.isInLanelet(pose_byte, lanelet, radius)
+def isInLanelet(pose, lanelet, radius=0.0):
+    """
+    Args:
+        pose: numpy array [x, y, z, yaw] representing position and orientation
+        lanelet: Lanelet object
+        radius: float
+    """
+    return _utility_cpp.isInLanelet(pose.tobytes(), lanelet, radius)
 
 
-def getClosestCenterPose(lanelet, point: Point):
-    point_byte = serialize_message(point)
-    pose_array = _utility_cpp.getClosestCenterPose(lanelet, point_byte)
-    pos = Point(x=pose_array[0], y=pose_array[1], z=pose_array[2])
-    quat = Quaternion(x=pose_array[3], y=pose_array[4], z=pose_array[5], w=pose_array[6])
-    return Pose(position=pos, orientation=quat)
+def getClosestCenterPose(lanelet, point: np.ndarray):
+    """
+    Args:
+        lanelet: Lanelet object
+        point: numpy array [x, y, z] representing 3D point
+    Returns:
+        numpy array [x, y, z, yaw] representing position and orientation
+    """
+    pose_array = _utility_cpp.getClosestCenterPose(lanelet, point.tobytes())
+    return np.array(pose_array)  # Returns [x, y, z, yaw]
 
 
-def getLateralDistanceToCenterline(lanelet, pose: Pose):
-    pose_byte = serialize_message(pose)
-    return _utility_cpp.getLateralDistanceToCenterline(lanelet, pose_byte)
+def getLateralDistanceToCenterline(lanelet, pose):
+    """
+    Args:
+        lanelet: Lanelet object
+        pose: numpy array [x, y, z, yaw] representing position and orientation
+    """
+    return _utility_cpp.getLateralDistanceToCenterline(lanelet, pose.tobytes())
 
 
-def getLateralDistanceToClosestLanelet(lanelet_sequence, pose: Pose):
-    pose_byte = serialize_message(pose)
-    return _utility_cpp.getLateralDistanceToClosestLanelet(lanelet_sequence, pose_byte)
+def getLateralDistanceToClosestLanelet(lanelet_sequence, pose):
+    """
+    Args:
+        lanelet_sequence: Sequence of lanelets
+        pose: numpy array [x, y, z, yaw] representing position and orientation
+    """
+    return _utility_cpp.getLateralDistanceToClosestLanelet(lanelet_sequence, pose.tobytes())

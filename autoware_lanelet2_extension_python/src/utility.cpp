@@ -16,10 +16,9 @@
 
 // NOLINTBEGIN(readability-identifier-naming)
 
-#include <autoware_lanelet2_extension/utility/query.hpp>
-#include <autoware_lanelet2_extension/utility/utilities.hpp>
-#include <rclcpp/rclcpp.hpp>
-#include <rclcpp/serialization.hpp>
+#include <Eigen/Dense>
+#include <lanelet2_extension/utility/query.hpp>
+#include <lanelet2_extension/utility/utilities.hpp>
 
 #include <boost/python.hpp>
 #include <boost/python/suite/indexing/vector_indexing_suite.hpp>
@@ -59,115 +58,68 @@ lanelet::Optional<lanelet::ConstPolygon3d> lineStringToPolygon(
   return {};
 }
 
+// Helper functions to convert byte arrays to Eigen vectors
+Eigen::Vector3d bytesToVector3d(const std::string & bytes)
+{
+  if (bytes.size() != sizeof(double) * 3) {
+    throw std::runtime_error("Invalid byte array size for Vector3d");
+  }
+  const double * data = reinterpret_cast<const double *>(bytes.data());
+  return Eigen::Vector3d(data[0], data[1], data[2]);
+}
+
+Eigen::Vector4d bytesToVector4d(const std::string & bytes)
+{
+  if (bytes.size() != sizeof(double) * 4) {
+    throw std::runtime_error("Invalid byte array size for Vector4d");
+  }
+  const double * data = reinterpret_cast<const double *>(bytes.data());
+  return Eigen::Vector4d(data[0], data[1], data[2], data[3]);
+}
+
 lanelet::ArcCoordinates getArcCoordinates(
   const lanelet::ConstLanelets & lanelet_sequence, const std::string & pose_byte)
 {
-  rclcpp::SerializedMessage serialized_msg;
-  static constexpr size_t message_header_length = 8u;
-  serialized_msg.reserve(message_header_length + pose_byte.size());
-  serialized_msg.get_rcl_serialized_message().buffer_length = pose_byte.size();
-  for (size_t i = 0; i < pose_byte.size(); ++i) {
-    // NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-    serialized_msg.get_rcl_serialized_message().buffer[i] = pose_byte[i];
-    // NOLINTEND(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-  }
-  geometry_msgs::msg::Pose pose;
-  static rclcpp::Serialization<geometry_msgs::msg::Pose> serializer;
-  serializer.deserialize_message(&serialized_msg, &pose);
+  const Eigen::Vector4d pose = bytesToVector4d(pose_byte);
   return lanelet::utils::getArcCoordinates(lanelet_sequence, pose);
 }
 
 double getLaneletAngle(const lanelet::ConstLanelet & lanelet, const std::string & point_byte)
 {
-  rclcpp::SerializedMessage serialized_msg;
-  static constexpr size_t message_header_length = 8u;
-  serialized_msg.reserve(message_header_length + point_byte.size());
-  serialized_msg.get_rcl_serialized_message().buffer_length = point_byte.size();
-  for (size_t i = 0; i < point_byte.size(); ++i) {
-    // NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-    serialized_msg.get_rcl_serialized_message().buffer[i] = point_byte[i];
-    // NOLINTEND(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-  }
-  geometry_msgs::msg::Point point;
-  static rclcpp::Serialization<geometry_msgs::msg::Point> serializer;
-  serializer.deserialize_message(&serialized_msg, &point);
-  return lanelet::utils::getLaneletAngle(lanelet, point);
+  const Eigen::Vector3d point = bytesToVector3d(point_byte);
+  Eigen::Vector4d extented_point;
+  extented_point.x() = point.x();
+  extented_point.y() = point.y();
+  extented_point.z() = point.z();
+  return lanelet::utils::getLaneletAngle(lanelet, extented_point);
 }
 
 bool isInLanelet(
   const std::string & pose_byte, const lanelet::ConstLanelet & lanelet, const double radius = 0.0)
 {
-  rclcpp::SerializedMessage serialized_msg;
-  static constexpr size_t message_header_length = 8u;
-  serialized_msg.reserve(message_header_length + pose_byte.size());
-  serialized_msg.get_rcl_serialized_message().buffer_length = pose_byte.size();
-  for (size_t i = 0; i < pose_byte.size(); ++i) {
-    // NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-    serialized_msg.get_rcl_serialized_message().buffer[i] = pose_byte[i];
-    // NOLINTEND(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-  }
-  geometry_msgs::msg::Pose pose;
-  static rclcpp::Serialization<geometry_msgs::msg::Pose> serializer;
-  serializer.deserialize_message(&serialized_msg, &pose);
+  const Eigen::Vector4d pose = bytesToVector4d(pose_byte);
   return lanelet::utils::isInLanelet(pose, lanelet, radius);
 }
 
 std::vector<double> getClosestCenterPose(
   const lanelet::ConstLanelet & lanelet, const std::string & search_point_byte)
 {
-  rclcpp::SerializedMessage serialized_point_msg;
-  static constexpr size_t message_header_length = 8u;
-  serialized_point_msg.reserve(message_header_length + search_point_byte.size());
-  serialized_point_msg.get_rcl_serialized_message().buffer_length = search_point_byte.size();
-  for (size_t i = 0; i < search_point_byte.size(); ++i) {
-    // NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-    serialized_point_msg.get_rcl_serialized_message().buffer[i] = search_point_byte[i];
-    // NOLINTEND(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-  }
-  geometry_msgs::msg::Point search_point;
-  static rclcpp::Serialization<geometry_msgs::msg::Point> serializer_point;
-  serializer_point.deserialize_message(&serialized_point_msg, &search_point);
-  const geometry_msgs::msg::Pose pose = lanelet::utils::getClosestCenterPose(lanelet, search_point);
-  // NOTE: it was difficult to return the deserialized pose_byte and serialize the pose_byte on
-  // python-side. So this function returns [*position, *quaternion] as double array
-  const auto & xyz = pose.position;
-  const auto & quat = pose.orientation;
-  return std::vector<double>({xyz.x, xyz.y, xyz.z, quat.x, quat.y, quat.z, quat.w});
+  const Eigen::Vector3d search_point = bytesToVector3d(search_point_byte);
+  const Eigen::Vector4d pose = lanelet::utils::getClosestCenterPose(lanelet, search_point);
+  return std::vector<double>{pose[0], pose[1], pose[2], pose[3]};
 }
 
 double getLateralDistanceToCenterline(
   const lanelet::ConstLanelet & lanelet, const std::string & pose_byte)
 {
-  rclcpp::SerializedMessage serialized_msg;
-  static constexpr size_t message_header_length = 8u;
-  serialized_msg.reserve(message_header_length + pose_byte.size());
-  serialized_msg.get_rcl_serialized_message().buffer_length = pose_byte.size();
-  for (size_t i = 0; i < pose_byte.size(); ++i) {
-    // NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-    serialized_msg.get_rcl_serialized_message().buffer[i] = pose_byte[i];
-    // NOLINTEND(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-  }
-  geometry_msgs::msg::Pose pose;
-  static rclcpp::Serialization<geometry_msgs::msg::Pose> serializer;
-  serializer.deserialize_message(&serialized_msg, &pose);
+  const Eigen::Vector4d pose = bytesToVector4d(pose_byte);
   return lanelet::utils::getLateralDistanceToCenterline(lanelet, pose);
 }
 
 double getLateralDistanceToClosestLanelet(
   const lanelet::ConstLanelets & lanelet_sequence, const std::string & pose_byte)
 {
-  rclcpp::SerializedMessage serialized_msg;
-  static constexpr size_t message_header_length = 8u;
-  serialized_msg.reserve(message_header_length + pose_byte.size());
-  serialized_msg.get_rcl_serialized_message().buffer_length = pose_byte.size();
-  for (size_t i = 0; i < pose_byte.size(); ++i) {
-    // NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-    serialized_msg.get_rcl_serialized_message().buffer[i] = pose_byte[i];
-    // NOLINTEND(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-  }
-  geometry_msgs::msg::Pose pose;
-  static rclcpp::Serialization<geometry_msgs::msg::Pose> serializer;
-  serializer.deserialize_message(&serialized_msg, &pose);
+  const Eigen::Vector4d pose = bytesToVector4d(pose_byte);
   return lanelet::utils::getLateralDistanceToClosestLanelet(lanelet_sequence, pose);
 }
 
@@ -241,18 +193,7 @@ lanelet::Optional<lanelet::ConstPolygon3d> getLinkedParkingLot(
 lanelet::ConstLanelets getLaneletsWithinRange_point(
   const lanelet::ConstLanelets & lanelets, const std::string & point_byte, const double range)
 {
-  rclcpp::SerializedMessage serialized_msg;
-  static constexpr size_t message_header_length = 8u;
-  serialized_msg.reserve(message_header_length + point_byte.size());
-  serialized_msg.get_rcl_serialized_message().buffer_length = point_byte.size();
-  for (size_t i = 0; i < point_byte.size(); ++i) {
-    // NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-    serialized_msg.get_rcl_serialized_message().buffer[i] = point_byte[i];
-    // NOLINTEND(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-  }
-  geometry_msgs::msg::Point point;
-  static rclcpp::Serialization<geometry_msgs::msg::Point> serializer;
-  serializer.deserialize_message(&serialized_msg, &point);
+  const Eigen::Vector3d point = bytesToVector3d(point_byte);
   return lanelet::utils::query::getLaneletsWithinRange(lanelets, point, range);
 }
 
@@ -260,18 +201,7 @@ lanelet::ConstLanelets getLaneChangeableNeighbors_point(
   const lanelet::routing::RoutingGraphPtr & graph, const lanelet::ConstLanelets & road_lanelets,
   const std::string & point_byte)
 {
-  rclcpp::SerializedMessage serialized_msg;
-  static constexpr size_t message_header_length = 8u;
-  serialized_msg.reserve(message_header_length + point_byte.size());
-  serialized_msg.get_rcl_serialized_message().buffer_length = point_byte.size();
-  for (size_t i = 0; i < point_byte.size(); ++i) {
-    // NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-    serialized_msg.get_rcl_serialized_message().buffer[i] = point_byte[i];
-    // NOLINTEND(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-  }
-  geometry_msgs::msg::Point point;
-  static rclcpp::Serialization<geometry_msgs::msg::Point> serializer;
-  serializer.deserialize_message(&serialized_msg, &point);
+  const Eigen::Vector3d point = bytesToVector3d(point_byte);
   return lanelet::utils::query::getLaneChangeableNeighbors(graph, road_lanelets, point);
 }
 
@@ -279,36 +209,14 @@ lanelet::ConstLanelets getAllNeighbors_point(
   const lanelet::routing::RoutingGraphPtr & graph, const lanelet::ConstLanelets & road_lanelets,
   const std::string & point_byte)
 {
-  rclcpp::SerializedMessage serialized_msg;
-  static constexpr size_t message_header_length = 8u;
-  serialized_msg.reserve(message_header_length + point_byte.size());
-  serialized_msg.get_rcl_serialized_message().buffer_length = point_byte.size();
-  for (size_t i = 0; i < point_byte.size(); ++i) {
-    // NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-    serialized_msg.get_rcl_serialized_message().buffer[i] = point_byte[i];
-    // NOLINTEND(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-  }
-  geometry_msgs::msg::Point point;
-  static rclcpp::Serialization<geometry_msgs::msg::Point> serializer;
-  serializer.deserialize_message(&serialized_msg, &point);
+  const Eigen::Vector3d point = bytesToVector3d(point_byte);
   return lanelet::utils::query::getAllNeighbors(graph, road_lanelets, point);
 }
 
 lanelet::Optional<lanelet::ConstLanelet> getClosestLanelet(
   const lanelet::ConstLanelets & lanelets, const std::string & pose_byte)
 {
-  rclcpp::SerializedMessage serialized_msg;
-  static constexpr size_t message_header_length = 8u;
-  serialized_msg.reserve(message_header_length + pose_byte.size());
-  serialized_msg.get_rcl_serialized_message().buffer_length = pose_byte.size();
-  for (size_t i = 0; i < pose_byte.size(); ++i) {
-    // NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-    serialized_msg.get_rcl_serialized_message().buffer[i] = pose_byte[i];
-    // NOLINTEND(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-  }
-  geometry_msgs::msg::Pose pose;
-  static rclcpp::Serialization<geometry_msgs::msg::Pose> serializer;
-  serializer.deserialize_message(&serialized_msg, &pose);
+  const Eigen::Vector4d pose = bytesToVector4d(pose_byte);
   lanelet::ConstLanelet closest_lanelet{};
   if (lanelet::utils::query::getClosestLanelet(lanelets, pose, &closest_lanelet)) {
     return closest_lanelet;
@@ -321,18 +229,7 @@ lanelet::Optional<lanelet::ConstLanelet> getClosestLaneletWithConstrains(
   const double dist_threshold = std::numeric_limits<double>::max(),
   const double yaw_threshold = std::numeric_limits<double>::max())
 {
-  rclcpp::SerializedMessage serialized_msg;
-  static constexpr size_t message_header_length = 8u;
-  serialized_msg.reserve(message_header_length + pose_byte.size());
-  serialized_msg.get_rcl_serialized_message().buffer_length = pose_byte.size();
-  for (size_t i = 0; i < pose_byte.size(); ++i) {
-    // NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-    serialized_msg.get_rcl_serialized_message().buffer[i] = pose_byte[i];
-    // NOLINTEND(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-  }
-  geometry_msgs::msg::Pose pose;
-  static rclcpp::Serialization<geometry_msgs::msg::Pose> serializer;
-  serializer.deserialize_message(&serialized_msg, &pose);
+  const Eigen::Vector4d pose = bytesToVector4d(pose_byte);
   lanelet::ConstLanelet closest_lanelet{};
   if (lanelet::utils::query::getClosestLaneletWithConstrains(
         lanelets, pose, &closest_lanelet, dist_threshold, yaw_threshold)) {
@@ -344,18 +241,7 @@ lanelet::Optional<lanelet::ConstLanelet> getClosestLaneletWithConstrains(
 lanelet::ConstLanelets getCurrentLanelets_point(
   const lanelet::ConstLanelets & lanelets, const std::string & point_byte)
 {
-  rclcpp::SerializedMessage serialized_msg;
-  static constexpr size_t message_header_length = 8u;
-  serialized_msg.reserve(message_header_length + point_byte.size());
-  serialized_msg.get_rcl_serialized_message().buffer_length = point_byte.size();
-  for (size_t i = 0; i < point_byte.size(); ++i) {
-    // NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-    serialized_msg.get_rcl_serialized_message().buffer[i] = point_byte[i];
-    // NOLINTEND(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-  }
-  geometry_msgs::msg::Point point;
-  static rclcpp::Serialization<geometry_msgs::msg::Point> serializer;
-  serializer.deserialize_message(&serialized_msg, &point);
+  const Eigen::Vector3d point = bytesToVector3d(point_byte);
   lanelet::ConstLanelets current_lanelets{};
   lanelet::utils::query::getCurrentLanelets(lanelets, point, &current_lanelets);
   return current_lanelets;
@@ -364,18 +250,7 @@ lanelet::ConstLanelets getCurrentLanelets_point(
 lanelet::ConstLanelets getCurrentLanelets_pose(
   const lanelet::ConstLanelets & lanelets, const std::string & pose_byte)
 {
-  rclcpp::SerializedMessage serialized_msg;
-  static constexpr size_t message_header_length = 8u;
-  serialized_msg.reserve(message_header_length + pose_byte.size());
-  serialized_msg.get_rcl_serialized_message().buffer_length = pose_byte.size();
-  for (size_t i = 0; i < pose_byte.size(); ++i) {
-    // NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-    serialized_msg.get_rcl_serialized_message().buffer[i] = pose_byte[i];
-    // NOLINTEND(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-  }
-  geometry_msgs::msg::Pose pose;
-  static rclcpp::Serialization<geometry_msgs::msg::Pose> serializer;
-  serializer.deserialize_message(&serialized_msg, &pose);
+  const Eigen::Vector4d pose = bytesToVector4d(pose_byte);
   lanelet::ConstLanelets current_lanelets{};
   lanelet::utils::query::getCurrentLanelets(lanelets, pose, &current_lanelets);
   return current_lanelets;

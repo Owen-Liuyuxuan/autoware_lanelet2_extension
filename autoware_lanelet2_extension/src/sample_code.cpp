@@ -14,10 +14,8 @@
 
 // NOLINTBEGIN(readability-identifier-naming)
 
-#include "autoware_lanelet2_extension/projection/mgrs_projector.hpp"
-#include "autoware_lanelet2_extension/regulatory_elements/autoware_traffic_light.hpp"
-
-#include <rclcpp/rclcpp.hpp>
+#include "lanelet2_extension/projection/mgrs_projector.hpp"
+#include "lanelet2_extension/regulatory_elements/autoware_traffic_light.hpp"
 
 #include <lanelet2_core/primitives/Lanelet.h>
 #include <lanelet2_io/Io.h>
@@ -113,9 +111,7 @@ void usingAutowareTrafficLight(const std::string & map_file_path)
 
 int main(int argc, char * argv[])
 {
-  rclcpp::init(argc, argv);
-  auto node = rclcpp::Node::make_shared("sample_code");
-  const std::string map_file_path = node->declare_parameter("map_file", "");
+  const std::string map_file_path = "/home/ukenryu/autoware_map/odaiba_stable/lanelet2_map.osm";
   loadingAutowareOSMFile(map_file_path);
   usingMGRSProjector();
   usingAutowareTrafficLight(map_file_path);

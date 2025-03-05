@@ -16,10 +16,10 @@
 
 // NOLINTBEGIN(readability-identifier-naming)
 
-#include "autoware_lanelet2_extension/utility/utilities.hpp"
+#include "lanelet2_extension/utility/utilities.hpp"
 
-#include "autoware_lanelet2_extension/utility/message_conversion.hpp"
-#include "autoware_lanelet2_extension/utility/query.hpp"
+#include "lanelet2_extension/utility/message_conversion.hpp"
+#include "lanelet2_extension/utility/query.hpp"
 
 #include <lanelet2_core/geometry/Lanelet.h>
 #include <lanelet2_core/geometry/LineString.h>
@@ -30,13 +30,7 @@
 #include <lanelet2_traffic_rules/TrafficRules.h>
 #include <lanelet2_traffic_rules/TrafficRulesFactory.h>
 
-#ifdef ROS_DISTRO_GALACTIC
-#include <tf2_geometry_msgs/tf2_geometry_msgs.h>
-#else
-#include <tf2_geometry_msgs/tf2_geometry_msgs.hpp>
-#endif
-
-#include <rclcpp/rclcpp.hpp>
+// #include <rclcpp/rclcpp.hpp>
 
 #include <algorithm>
 #include <limits>
@@ -429,16 +423,8 @@ lanelet::ConstLanelet getExpandedLanelet(
   auto expanded_left_bound_2d = offsetNoThrow(orig_left_bound_2d, left_offset);
   auto expanded_right_bound_2d = offsetNoThrow(orig_right_bound_2d, right_offset);
 
-  rclcpp::Clock clock{RCL_ROS_TIME};
-  try {
-    checkForInversion(orig_left_bound_2d, expanded_left_bound_2d, left_offset);
-    checkForInversion(orig_right_bound_2d, expanded_right_bound_2d, right_offset);
-  } catch (const lanelet::GeometryError & e) {
-    RCLCPP_ERROR_THROTTLE(
-      rclcpp::get_logger("autoware_lanelet2_extension"), clock, 1000,
-      "Fail to expand lanelet. output may be undesired. Lanelet points interval in map data could "
-      "be too narrow.");
-  }
+  checkForInversion(orig_left_bound_2d, expanded_left_bound_2d, left_offset);
+  checkForInversion(orig_right_bound_2d, expanded_right_bound_2d, right_offset);
 
   // Note: modify front and back points so that the successive lanelets will not have any
   // longitudinal space between them.
@@ -590,18 +576,15 @@ bool lineStringToPolygon(
   const lanelet::ConstLineString3d & linestring, lanelet::ConstPolygon3d * polygon)
 {
   if (polygon == nullptr) {
-    RCLCPP_ERROR_STREAM(
-      rclcpp::get_logger("autoware_lanelet2_extension.visualization"),
-      __func__ << ": polygon is null pointer! Failed to convert to polygon.");
+    std::cerr << __func__ << ": polygon is null pointer! Failed to convert to polygon."
+              << std::endl;
     return false;
   }
   if (linestring.size() < 4) {
     if (linestring.size() < 3 || linestring.front().id() == linestring.back().id()) {
-      RCLCPP_WARN_STREAM(
-        rclcpp::get_logger("autoware_lanelet2_extension.visualization"),
-        __func__ << ": linestring" << linestring.id()
-                 << " must have more than different 3 points! (size is " << linestring.size()
-                 << "). Failed to convert to polygon.");
+      std::cerr << __func__ << ": linestring" << linestring.id()
+                << " must have more than different 3 points! (size is " << linestring.size()
+                << "). Failed to convert to polygon." << std::endl;
       return false;
     }
   }
@@ -652,7 +635,7 @@ double getLaneletLength3d(const lanelet::ConstLanelets & lanelet_sequence)
 }
 
 lanelet::ArcCoordinates getArcCoordinates(
-  const lanelet::ConstLanelets & lanelet_sequence, const geometry_msgs::msg::Pose & pose)
+  const lanelet::ConstLanelets & lanelet_sequence, const Eigen::Vector4d & pose)
 {
   lanelet::ConstLanelet closest_lanelet;
   lanelet::utils::query::getClosestLanelet(lanelet_sequence, pose, &closest_lanelet);
@@ -662,9 +645,8 @@ lanelet::ArcCoordinates getArcCoordinates(
   for (const auto & llt : lanelet_sequence) {
     const auto & centerline_2d = lanelet::utils::to2D(llt.centerline());
     if (llt == closest_lanelet) {
-      const auto lanelet_point = lanelet::utils::conversion::toLaneletPoint(pose.position);
       arc_coordinates = lanelet::geometry::toArcCoordinates(
-        centerline_2d, lanelet::utils::to2D(lanelet_point).basicPoint());
+        centerline_2d, lanelet::BasicPoint2d(pose.x(), pose.y()));
       arc_coordinates.length += length;
       break;
     }
@@ -734,76 +716,69 @@ lanelet::CompoundPolygon3d getPolygonFromArcLength(
   return lanelet.polygon3d();
 }
 
-double getLaneletAngle(
-  const lanelet::ConstLanelet & lanelet, const geometry_msgs::msg::Point & search_point)
+double getLaneletAngle(const lanelet::ConstLanelet & lanelet, const Eigen::Vector4d & search_point)
 {
-  lanelet::BasicPoint2d llt_search_point(search_point.x, search_point.y);
+  lanelet::BasicPoint2d llt_search_point(search_point.x(), search_point.y());
   lanelet::ConstLineString3d segment = getClosestSegment(llt_search_point, lanelet.centerline());
   return std::atan2(
     segment.back().y() - segment.front().y(), segment.back().x() - segment.front().x());
 }
 
 bool isInLanelet(
-  const geometry_msgs::msg::Pose & current_pose, const lanelet::ConstLanelet & lanelet,
-  const double radius)
+  const Eigen::Vector4d & current_pose, const lanelet::ConstLanelet & lanelet, const double radius)
 {
   constexpr double eps = 1.0e-9;
-  const lanelet::BasicPoint2d p(current_pose.position.x, current_pose.position.y);
+  const lanelet::BasicPoint2d p(current_pose.x(), current_pose.y());
   return boost::geometry::distance(p, lanelet.polygon2d().basicPolygon()) < radius + eps;
 }
 
-geometry_msgs::msg::Pose getClosestCenterPose(
-  const lanelet::ConstLanelet & lanelet, const geometry_msgs::msg::Point & search_point)
+Eigen::Vector4d getClosestCenterPose(
+  const lanelet::ConstLanelet & lanelet, const Eigen::Vector3d & search_point)
 {
-  lanelet::BasicPoint2d llt_search_point(search_point.x, search_point.y);
+  lanelet::BasicPoint2d llt_search_point(search_point.x(), search_point.y());
 
   if (lanelet.centerline().size() == 1) {
-    geometry_msgs::msg::Pose closest_pose;
-    closest_pose.position.x = lanelet.centerline().front().x();
-    closest_pose.position.y = lanelet.centerline().front().y();
-    closest_pose.position.z = search_point.z;
-    closest_pose.orientation.x = 0.0;
-    closest_pose.orientation.y = 0.0;
-    closest_pose.orientation.z = 0.0;
-    closest_pose.orientation.w = 1.0;
+    Eigen::Vector4d closest_pose;
+    closest_pose.x() = lanelet.centerline().front().x();
+    closest_pose.y() = lanelet.centerline().front().y();
+    closest_pose.z() = search_point.z();
+    closest_pose.w() = 0;
     return closest_pose;
   }
 
   lanelet::ConstLineString3d segment = getClosestSegment(llt_search_point, lanelet.centerline());
   if (segment.empty()) {
-    return geometry_msgs::msg::Pose{};
+    return Eigen::Vector4d{};
   }
 
   const Eigen::Vector2d direction(
     (segment.back().basicPoint2d() - segment.front().basicPoint2d()).normalized());
   const Eigen::Vector2d xf(segment.front().basicPoint2d());
-  const Eigen::Vector2d x(search_point.x, search_point.y);
+  const Eigen::Vector2d x(search_point.x(), search_point.y());
   const Eigen::Vector2d p = xf + (x - xf).dot(direction) * direction;
 
-  geometry_msgs::msg::Pose closest_pose;
-  closest_pose.position.x = p.x();
-  closest_pose.position.y = p.y();
-  closest_pose.position.z = search_point.z;
-
-  const double lane_yaw = getLaneletAngle(lanelet, search_point);
-  tf2::Quaternion q;
-  q.setRPY(0, 0, lane_yaw);
-  closest_pose.orientation = tf2::toMsg(q);
-
+  Eigen::Vector4d closest_pose;
+  closest_pose.x() = p.x();
+  closest_pose.y() = p.y();
+  closest_pose.z() = search_point.z();
+  Eigen::Vector4d extended_search_point;
+  extended_search_point.x() = search_point.x();
+  extended_search_point.y() = search_point.y();
+  extended_search_point.z() = search_point.z();
+  closest_pose.w() = getLaneletAngle(lanelet, extended_search_point);
   return closest_pose;
 }
 
 double getLateralDistanceToCenterline(
-  const lanelet::ConstLanelet & lanelet, const geometry_msgs::msg::Pose & pose)
+  const lanelet::ConstLanelet & lanelet, const Eigen::Vector4d & pose)
 {
   const auto & centerline_2d = lanelet::utils::to2D(lanelet.centerline());
-  const auto lanelet_point = lanelet::utils::conversion::toLaneletPoint(pose.position);
-  return lanelet::geometry::signedDistance(
-    centerline_2d, lanelet::utils::to2D(lanelet_point).basicPoint());
+  const lanelet::BasicPoint2d lanelet_point_2d(pose.x(), pose.y());
+  return lanelet::geometry::signedDistance(centerline_2d, lanelet_point_2d);
 }
 
 double getLateralDistanceToClosestLanelet(
-  const lanelet::ConstLanelets & lanelet_sequence, const geometry_msgs::msg::Pose & pose)
+  const lanelet::ConstLanelets & lanelet_sequence, const Eigen::Vector4d & pose)
 {
   lanelet::ConstLanelet closest_lanelet;
   lanelet::utils::query::getClosestLanelet(lanelet_sequence, pose, &closest_lanelet);

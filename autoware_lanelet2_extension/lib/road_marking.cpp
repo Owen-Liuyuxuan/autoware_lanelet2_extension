@@ -14,7 +14,7 @@
 
 // NOLINTBEGIN(readability-identifier-naming)
 
-#include "autoware_lanelet2_extension/regulatory_elements/road_marking.hpp"
+#include "lanelet2_extension/regulatory_elements/road_marking.hpp"
 
 #include <boost/variant.hpp>
 

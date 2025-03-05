@@ -16,31 +16,25 @@
 
 // NOLINTBEGIN(readability-identifier-naming)
 
-#include "autoware_lanelet2_extension/utility/query.hpp"
+#include "lanelet2_extension/utility/query.hpp"
 
-#include "autoware_lanelet2_extension/regulatory_elements/autoware_traffic_light.hpp"
-#include "autoware_lanelet2_extension/regulatory_elements/bus_stop_area.hpp"
-#include "autoware_lanelet2_extension/regulatory_elements/crosswalk.hpp"
-#include "autoware_lanelet2_extension/regulatory_elements/detection_area.hpp"
-#include "autoware_lanelet2_extension/regulatory_elements/no_parking_area.hpp"
-#include "autoware_lanelet2_extension/regulatory_elements/no_stopping_area.hpp"
-#include "autoware_lanelet2_extension/regulatory_elements/speed_bump.hpp"
-#include "autoware_lanelet2_extension/utility/message_conversion.hpp"
-#include "autoware_lanelet2_extension/utility/utilities.hpp"
+#include "lanelet2_extension/regulatory_elements/autoware_traffic_light.hpp"
+#include "lanelet2_extension/regulatory_elements/bus_stop_area.hpp"
+#include "lanelet2_extension/regulatory_elements/crosswalk.hpp"
+#include "lanelet2_extension/regulatory_elements/detection_area.hpp"
+#include "lanelet2_extension/regulatory_elements/no_parking_area.hpp"
+#include "lanelet2_extension/regulatory_elements/no_stopping_area.hpp"
+#include "lanelet2_extension/regulatory_elements/speed_bump.hpp"
+#include "lanelet2_extension/utility/message_conversion.hpp"
+#include "lanelet2_extension/utility/utilities.hpp"
 
 #include <Eigen/Eigen>
-#include <autoware_utils/autoware_utils.hpp>
+// #include <autoware_utils/autoware_utils.hpp>
 
 #include <lanelet2_core/LaneletMap.h>
 #include <lanelet2_core/geometry/Lanelet.h>
 #include <lanelet2_core/primitives/Lanelet.h>
 #include <lanelet2_routing/RoutingGraph.h>
-#include <tf2/utils.h>
-#ifdef ROS_DISTRO_GALACTIC
-#include "tf2_geometry_msgs/tf2_geometry_msgs.h"
-#else
-#include "tf2_geometry_msgs/tf2_geometry_msgs.hpp"
-#endif
 
 #include <deque>
 #include <limits>
@@ -795,11 +789,10 @@ ConstLanelets query::getLaneletsWithinRange(
 }
 
 ConstLanelets query::getLaneletsWithinRange(
-  const lanelet::ConstLanelets & lanelets, const geometry_msgs::msg::Point & search_point,
-  const double range)
+  const lanelet::ConstLanelets & lanelets, const Eigen::Vector3d & search_point, const double range)
 {
   return getLaneletsWithinRange(
-    lanelets, lanelet::BasicPoint2d(search_point.x, search_point.y), range);
+    lanelets, lanelet::BasicPoint2d(search_point.x(), search_point.y()), range);
 }
 
 ConstLanelets query::getLaneChangeableNeighbors(
@@ -810,7 +803,7 @@ ConstLanelets query::getLaneChangeableNeighbors(
 
 ConstLanelets query::getLaneChangeableNeighbors(
   const routing::RoutingGraphPtr & graph, const ConstLanelets & road_lanelets,
-  const geometry_msgs::msg::Point & search_point)
+  const Eigen::Vector3d & search_point)
 {
   const auto lanelets =
     getLaneletsWithinRange(road_lanelets, search_point, std::numeric_limits<double>::epsilon());
@@ -867,7 +860,7 @@ ConstLanelets query::getAllNeighborsLeft(
 
 ConstLanelets query::getAllNeighbors(
   const routing::RoutingGraphPtr & graph, const ConstLanelets & road_lanelets,
-  const geometry_msgs::msg::Point & search_point)
+  const Eigen::Vector3d & search_point)
 {
   const auto lanelets =
     getLaneletsWithinRange(road_lanelets, search_point, std::numeric_limits<double>::epsilon());
@@ -880,7 +873,7 @@ ConstLanelets query::getAllNeighbors(
 }
 
 bool query::getClosestLanelet(
-  const ConstLanelets & lanelets, const geometry_msgs::msg::Pose & search_pose,
+  const ConstLanelets & lanelets, const Eigen::Vector4d & search_pose,
   ConstLanelet * closest_lanelet_ptr)
 {
   if (closest_lanelet_ptr == nullptr) {
@@ -895,7 +888,7 @@ bool query::getClosestLanelet(
 
   bool found = false;
 
-  lanelet::BasicPoint2d search_point(search_pose.position.x, search_pose.position.y);
+  lanelet::BasicPoint2d search_point(search_pose.x(), search_pose.y());
 
   // find by distance
   lanelet::ConstLanelets candidate_lanelets;
@@ -924,14 +917,14 @@ bool query::getClosestLanelet(
   // find by angle
   {
     double min_angle = std::numeric_limits<double>::max();
-    double pose_yaw = tf2::getYaw(search_pose.orientation);
+    double pose_yaw = search_pose.w();
     for (const auto & llt : candidate_lanelets) {
       lanelet::ConstLineString3d segment = getClosestSegment(search_point, llt.centerline());
       double angle_diff = M_PI;
       if (!segment.empty()) {
         double segment_angle = std::atan2(
           segment.back().y() - segment.front().y(), segment.back().x() - segment.front().x());
-        angle_diff = std::abs(autoware_utils::normalize_radian(segment_angle - pose_yaw));
+        angle_diff = std::abs(lanelet::utils::normalize_radian(segment_angle - pose_yaw));
       }
       if (angle_diff < min_angle) {
         min_angle = angle_diff;
@@ -944,7 +937,7 @@ bool query::getClosestLanelet(
 }
 
 bool query::getClosestLaneletWithConstrains(
-  const ConstLanelets & lanelets, const geometry_msgs::msg::Pose & search_pose,
+  const ConstLanelets & lanelets, const Eigen::Vector4d & search_pose,
   ConstLanelet * closest_lanelet_ptr, const double dist_threshold, const double yaw_threshold)
 {
   bool found = false;
@@ -959,7 +952,7 @@ bool query::getClosestLaneletWithConstrains(
     return found;
   }
 
-  lanelet::BasicPoint2d search_point(search_pose.position.x, search_pose.position.y);
+  lanelet::BasicPoint2d search_point(search_pose.x(), search_pose.y());
 
   // find by distance
   std::vector<std::pair<lanelet::ConstLanelet, double>> candidate_lanelets;
@@ -988,12 +981,12 @@ bool query::getClosestLaneletWithConstrains(
   {
     double min_angle = std::numeric_limits<double>::max();
     double min_distance = std::numeric_limits<double>::max();
-    double pose_yaw = tf2::getYaw(search_pose.orientation);
+    double pose_yaw = search_pose.w();
     for (const auto & llt_pair : candidate_lanelets) {
       const auto & distance = llt_pair.second;
 
-      double lanelet_angle = getLaneletAngle(llt_pair.first, search_pose.position);
-      double angle_diff = std::abs(autoware_utils::normalize_radian(lanelet_angle - pose_yaw));
+      double lanelet_angle = getLaneletAngle(llt_pair.first, search_pose);
+      double angle_diff = std::abs(lanelet::utils::normalize_radian(lanelet_angle - pose_yaw));
 
       if (angle_diff > std::abs(yaw_threshold)) continue;
       if (min_distance < distance) break;
@@ -1011,7 +1004,7 @@ bool query::getClosestLaneletWithConstrains(
 }
 
 bool query::getCurrentLanelets(
-  const ConstLanelets & lanelets, const geometry_msgs::msg::Point & search_point,
+  const ConstLanelets & lanelets, const Eigen::Vector3d & search_point,
   ConstLanelets * current_lanelets_ptr)
 {
   if (current_lanelets_ptr == nullptr) {
@@ -1024,7 +1017,7 @@ bool query::getCurrentLanelets(
     return false;
   }
 
-  lanelet::BasicPoint2d search_point_2d(search_point.x, search_point.y);
+  lanelet::BasicPoint2d search_point_2d(search_point.x(), search_point.y());
   for (const auto & llt : lanelets) {
     if (lanelet::geometry::inside(llt, search_point_2d)) {
       current_lanelets_ptr->push_back(llt);
@@ -1035,7 +1028,7 @@ bool query::getCurrentLanelets(
 }
 
 bool query::getCurrentLanelets(
-  const ConstLanelets & lanelets, const geometry_msgs::msg::Pose & search_pose,
+  const ConstLanelets & lanelets, const Eigen::Vector4d & search_pose,
   ConstLanelets * current_lanelets_ptr)
 {
   if (current_lanelets_ptr == nullptr) {
@@ -1048,7 +1041,7 @@ bool query::getCurrentLanelets(
     return false;
   }
 
-  lanelet::BasicPoint2d search_point(search_pose.position.x, search_pose.position.y);
+  lanelet::BasicPoint2d search_point(search_pose.x(), search_pose.y());
   for (const auto & llt : lanelets) {
     if (lanelet::geometry::inside(llt, search_point)) {
       current_lanelets_ptr->push_back(llt);

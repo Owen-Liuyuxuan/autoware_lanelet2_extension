@@ -14,8 +14,8 @@
 
 // NOLINTBEGIN(readability-identifier-naming)
 
-#include "autoware_lanelet2_extension/projection/mgrs_projector.hpp"
-#include "autoware_lanelet2_extension/regulatory_elements/autoware_traffic_light.hpp"
+#include "lanelet2_extension/projection/mgrs_projector.hpp"
+#include "lanelet2_extension/regulatory_elements/autoware_traffic_light.hpp"
 
 #include <pugixml.hpp>
 #include <rclcpp/rclcpp.hpp>

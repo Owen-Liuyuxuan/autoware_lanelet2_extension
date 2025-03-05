@@ -16,7 +16,7 @@
 
 // NOLINTBEGIN(readability-identifier-naming)
 
-#include "autoware_lanelet2_extension/projection/mgrs_projector.hpp"
+#include "lanelet2_extension/projection/mgrs_projector.hpp"
 
 #include <iostream>
 #include <set>

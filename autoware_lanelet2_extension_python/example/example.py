@@ -1,8 +1,6 @@
 from autoware_lanelet2_extension_python.projection import MGRSProjector
 import autoware_lanelet2_extension_python.utility.query as query
 import autoware_lanelet2_extension_python.utility.utilities as utilities
-from geometry_msgs.msg import Point
-from geometry_msgs.msg import Pose
 import lanelet2
 import lanelet2.geometry
 import matplotlib.pyplot as plt
@@ -76,7 +74,7 @@ def test_utility_utilities(lanelet_map, routing_graph):
     print(f"""{utilities.getLaneletLength3d(lanelet108)=}""")
     print(f"""{utilities.getLaneletLength3d(lanelet108_seq)=}""")
 
-    search_pose = Pose(position=Point(x=3685.0, y=73750.0))
+    search_pose = np.array([3685.0, 73750.0, 0], dtype=np.double)
     arc_coords = utilities.getArcCoordinates(lanelet108_seq, search_pose)
     print(
         f"""utilities.getArcCoordinates(lanelet108_seq, search_pose) = (length: {arc_coords.length}, distance: {arc_coords.distance})"""
