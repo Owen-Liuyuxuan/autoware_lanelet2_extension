@@ -7,50 +7,44 @@ For a short version of this you can also look at [the presentation](https://html
 This readme covers some basics. The API offers more than that.
 
 # 1. Components and Vocabulary
-
 ## How to create a Routing Graph
-
 ![](doc/images/components.png)
 
 The needed components to create a routing graph are:
 
 **Routing Cost Modules:**
-
-- They generically determine the routing cost for travelling along a lanelet/area
-- Can be e.g. length, travel time
-- You can dynamically select between them when querying the routing graph
-- **You can easily plug in your own routing cost calculation**
-- _Influences the prefered path_
+* They generically determine the routing cost for travelling along a lanelet/area
+* Can be e.g. length, travel time
+* You can dynamically select between them when querying the routing graph
+* **You can easily plug in your own routing cost calculation**
+* *Influences the prefered path*
 
 **Traffic Rules for a Specific Participant** (see [lanelet2_traffic_rules](../lanelet2_traffic_rules/README.md))
-
-- Determines which lanelets/areas are passable
-- _Influences the possible paths_
+* Determines which lanelets/areas are passable
+* *Influences the possible paths*
 
 **Lanelet Map:** (see [lanelet2_core](../lanelet2_core/README.md))
-
-- Map with Lanelets, Areas, Regulatory Elements, ...
+* Map with Lanelets, Areas, Regulatory Elements, ...
 
 ## Relations
-
 Lanelets that are part of a routing graph can have relations to each other:
 ![](doc/images/max-hose.png)
 
 The possible relations are:
-_`left`, `right` (reachable via lane change)
-_ `adjacent left`, `adjacent right` (lanelets that are neighbours but not reachable via lane change)
-_`succeeding` (relation between two subsequent lanelets)
-_ `conflicting` (intersecting lanelets/areas) \* `area` (reachable area to lanelet/area relation)
+    * `left`, `right` (reachable via lane change)
+    * `adjacent left`, `adjacent right` (lanelets that are neighbours but not reachable via lane change)
+    * `succeeding` (relation between two subsequent lanelets)
+    * `conflicting` (intersecting lanelets/areas)
+    * `area` (reachable area to lanelet/area relation)
 
 ## Route vs Path vs Sequence
-
 When querying data in the routing graph, you will come across the terms _route_, _path_ and _sequence_. In contrast to a simple set of lanelets (data-wise a vector of lanelets), they have a special meaning and are data-wise different classes.
 
-A _route_ means all the lanelets that can be used to a destination without driving a different road. They can be connected by a generic sequence of lane changes and successors.
+A *route* means all the lanelets that can be used to a destination without driving a different road. They can be connected by a generic sequence of lane changes and successors.
 
-A _path_ (LaneletPath or LaneletOrAreaPath) is an ordered list of Lanelets/Areas that lead to the destination. They can be connected by lane changes.
+A *path* (LaneletPath or LaneletOrAreaPath) is an ordered list of Lanelets/Areas that lead to the destination. They can be connected by lane changes.
 
-A _sequence_ (LaneletSequence) is a sequence of subsequent Lanelets that is not separated by a lane change (think of it as a _lane_). It does not necessary lead to a destination, instead it ends when a lane change is required. In the example image, the lanelets A, D, B form a valid _sequence_ (and also a valid _path_), while the lanelets A, D, E are a valid _path_, but not a valid _sequence_.
+A *sequence* (LaneletSequence) is a sequence of subsequent Lanelets that is not separated by a lane change (think of it as a _lane_). It does not necessary lead to a destination, instead it ends when a lane change is required. In the example image, the lanelets A, D, B form a valid _sequence_ (and also a valid _path_), while the lanelets A, D, E are a valid _path_, but not a valid _sequence_.
 
 ![](doc/images/shortest_path_and_route.png)
 
@@ -78,35 +72,29 @@ routingGraphConf.emplace(std::make_pair(RoutingGraph::ParticipantHeight, Attribu
 // Create routing graph
 RoutingGraphPtr graph = RoutingGraph::build(map, trafficRules /*, costPtrs, routingGraphConf*/);
 ```
-
 - The traffic rules object represents the view from which the map will be interpreted. Doing routing with vehicle traffic
-  rules will yield different results than routing with e.g. bicycle traffic rules.
+rules will yield different results than routing with e.g. bicycle traffic rules.
 - Routing for bicycles might include lanelets that are not available to (motorized)vehicles and vice versa.
 
 The python interface works similarly:
-
 ```python
 import lanelet2
 map = lanelet2.io.load("map.osm", lanelet2.io.Origin(49, 8))
 trafficRules = lanelet2.traffic_rules.create(lanelet2.traffic_rules.Locations.Germany, lanelet2.traffic_rules.Participants.Vehicle)
 graph = lanelet2.routing.RoutingGraph(map, trafficRules)
 ```
-
 ## Get a shortest path
 
 ```cpp
 Optional<routing::LaneletPath> shortestPath = graph->shortestPath(fromLanelet, toLanelet);
 ```
-
-- `Optional` will be uninitialized (false) if there's no path
-- there's also `shortestPathWithVia`
+* `Optional` will be uninitialized (false) if there's no path
+* there's also `shortestPathWithVia`
 
 in python:
-
 ```python
 shortestPath = graph.shortestPath(fromLanelet, toLanelet)
 ```
-
 In python, shortestPath simply returns `None` if there is no path.
 
 ## Get and write a route
@@ -118,8 +106,7 @@ In python, shortestPath simply returns `None` if there is no path.
         write("route.osm", *routeMap->laneletMap(), Origin({49, 8}));
     }
 ```
-
-- `Optional` will be uninitialized (false) if there's no route
+* `Optional` will be uninitialized (false) if there's no route
 
 Note that there is a semantic difference between a `LaneletSubmap` and a `LaneletMap`. While a LaneletSubmap only contains
 the things you explicitly added, the `LaneletMap` also contains all the things referred by them (the Points, Linestrings, things referred by RegulatoryElements).
@@ -129,7 +116,6 @@ The written map will therefore not only contain the Lanelets but also their Regu
 If these RegulatoryElements contain other Lanelets, these Lanelets will be part of the written map as well, even if they are not on the route.
 
 in python:
-
 ```python
 route = graph.getRoute(fromLanelet, toLanelet, routingCostId)
 if route:
@@ -154,18 +140,15 @@ Optional<ConstLanelet> adjacentLeft{graph->adjacentLeft(fromLanelet)};
 // Get following lanelets
 ConstLanelets following{graph->following(fromLanelet)};
 ```
-
-- Also available: `right`, `adjacentRight`, `lefts`, `rights`, `conflicting`
+* Also available: `right`, `adjacentRight`, `lefts`, `rights`, `conflicting`
 
 Alternatively:
-or queries that return relations:
-
+ or queries that return relations:
 ```cpp
 // Get relations to all left lanelets
 LaneletRelations leftRelations = graph->leftRelations(
                                                 fromLanelet);
 ```
-
 There's `leftRelations` that returns a vector of pairs of LaneletRelations whereas RelationType can be 'left' or 'adjacentLeft' in this case
 
 ## More
@@ -182,7 +165,6 @@ This is just a quick walkthrough. Advanced examples can be found in [lanelet2_ex
 LaneletMapConstPtr debugLaneletMap = graph->getDebugLaneletMap(RoutingCostId(0));
 write(std::string("routing_graph.osm"), *debugLaneletMap);
 ```
-
 This one is best viewed in [JOSM](https://josm.openstreetmap.de/) and using a custom map style css which is to be found in `res/routing.mapcss`. [This gif](https://josm.openstreetmap.de/attachment/wiki/Styles/addstyle.gif) shows, how to add a style to JOSM, except that one needs to press the `+` button in the configuration menu and specify the file.
 
 Most of the information is to be found in the attributes. The line strings that connect lanelets do have a direction. The name of the forth-direction is generally to be found left/above the line and the reverse relation right/under the string.
@@ -193,7 +175,6 @@ Most of the information is to be found in the attributes. The line strings that 
 graph->exportGraphViz("~/graph.gv");
 graph->exportGraphML("~/graph.graphml");
 ```
-
 These can then be viewed with a graph viewer like [Gephi](https://gephi.org/). The downside compared to the laneletMap export is, that the lanelets aren't localized.
 
 # 4. Routes
@@ -202,11 +183,12 @@ Example route through `Oststadtkreisel`:
 
 ![](doc/images/lanelet_map_route_oststadtkreisel_small.jpg)
 
+
 Output of `getDebugLaneletMap()` function:
 
 ![](doc/images/lanelet_map_route.png)
 
-## Example Relational Queries on Routes
+## Example Relational Queries on Routes:
 
 ```cpp
 // Get left lanelet of example lanelet 'll'
@@ -215,10 +197,8 @@ Optional<ConstLaneletRelation> left = route->leftRelation(ll);
 ConstLanelets conflicting = route->conflictingInRoute(ll);
 
 ```
-
 Note that a route just returns relations to lanelets that can be used to reach the goal.
-
-## Other example queries
+## Other example queries:
 
 ```cpp
 // Get underlying shortest path
@@ -230,9 +210,7 @@ LaneletSequence remainingLane = route->remainingLane(ll);
 ```
 
 # 5. Interconnect Routing Graphs of Different Participants
-
-A `RoutingGraphContainer` can be used to _connect_ graphs of different participants to get information about conflicting lanelets.
-
+A `RoutingGraphContainer` can be used to *connect* graphs of different participants to get information about conflicting lanelets.
 ## Create a RoutingGraphContainer
 
 ```cpp
@@ -241,10 +219,8 @@ graphs.emplace_back(vehicleGraphLaneletMap);
 graphs.emplace_back(pedestrianGraphLaneletMap);
 RoutingGraphContainer container(graphs);
 ```
-
 ## Example Queries
-
-The last parameter _participantHeight_ is optional and decides whether conflicting lanelets are determined in 2D or 3D.
+The last parameter *participantHeight* is optional and decides whether conflicting lanelets are determined in 2D or 3D.
 
 ### Query for a single lanelet
 

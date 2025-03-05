@@ -3,7 +3,6 @@
 For an overview on the Lanelet2 architecture, see [here](doc/Architecture.md)
 
 This package contains the core library of Lanelet2:
-
 - The [basic primitives](doc/LaneletPrimitives.md), including LaneletMap
 - [Geometry functions](doc/GeometryPrimer.md)
 

@@ -4,11 +4,9 @@
 using namespace lanelet;
 using UtmProjector = lanelet::projection::UtmProjector;
 
-class UTMProjectionTest : public ::testing::Test
-{
-public:
-  void SetUp() override
-  {
+class UTMProjectionTest : public ::testing::Test {
+ public:
+  void SetUp() override {
     utmProjector = std::make_shared<UtmProjector>(origin);
     utmProjectorNoOffset = std::make_shared<UtmProjector>(origin, false);
     utmProjectorNoOffsetThrow = std::make_shared<UtmProjector>(origin, false, true);
@@ -27,8 +25,7 @@ public:
   lanelet::BasicPoint3d originMetric{originX, originY, 0.};
 };
 
-TEST_F(UTMProjectionTest, TestForward)
-{  // NOLINT
+TEST_F(UTMProjectionTest, TestForward) {  // NOLINT
   BasicPoint3d metricPoint = utmProjector->forward(originGps);
   ASSERT_NEAR(metricPoint.x(), 0., 0.001);
   ASSERT_NEAR(metricPoint.y(), 0., 0.001);
@@ -38,8 +35,7 @@ TEST_F(UTMProjectionTest, TestForward)
   ASSERT_NEAR(metricPoint.y(), originY, 0.001);
 }
 
-TEST_F(UTMProjectionTest, TestReverse)
-{  // NOLINT
+TEST_F(UTMProjectionTest, TestReverse) {  // NOLINT
   lanelet::GPSPoint gpsPoint = utmProjector->reverse({0., 0., 0.});
   ASSERT_NEAR(gpsPoint.lat, originLat, 0.00001);
   ASSERT_NEAR(gpsPoint.lon, originLon, 0.00001);
@@ -49,38 +45,28 @@ TEST_F(UTMProjectionTest, TestReverse)
   ASSERT_NEAR(gpsPoint.lon, originLon, 0.00001);
 }
 
-TEST_F(UTMProjectionTest, TestForwardOutOfHemisphere)
-{  // NOLINT
+TEST_F(UTMProjectionTest, TestForwardOutOfHemisphere) {  // NOLINT
   // origin is in northern hemisphere
   double latTest = -originLat;                                       // southern hemisphere
   ASSERT_NO_THROW(utmProjector->forward({latTest, originLon, 0.}));  // NOLINT
-  ASSERT_THROW(
-    utmProjectorNoOffsetThrow->forward({latTest, originLon, 0.}),
-    ForwardProjectionError);  // NOLINT
+  ASSERT_THROW(utmProjectorNoOffsetThrow->forward({latTest, originLon, 0.}), ForwardProjectionError);  // NOLINT
 }
 
-TEST_F(UTMProjectionTest, TestForwardOutOfZoneButInPadding)
-{  // NOLINT
+TEST_F(UTMProjectionTest, TestForwardOutOfZoneButInPadding) {  // NOLINT
   // origin is in UTM zone 32
   double lonTest = 5.;  // UTM zone 31 but less than 100km away from zone 32
-  ASSERT_NO_THROW(utmProjector->forward({originLat, lonTest, 0.}));  // NOLINT
-  ASSERT_THROW(
-    utmProjectorNoOffsetThrow->forward({originLat, lonTest, 0.}),
-    ForwardProjectionError);  // NOLINT
+  ASSERT_NO_THROW(utmProjector->forward({originLat, lonTest, 0.}));                                    // NOLINT
+  ASSERT_THROW(utmProjectorNoOffsetThrow->forward({originLat, lonTest, 0.}), ForwardProjectionError);  // NOLINT
 }
 
-TEST_F(UTMProjectionTest, TestForwardOutOfZoneOutOfPadding)
-{  // NOLINT
+TEST_F(UTMProjectionTest, TestForwardOutOfZoneOutOfPadding) {  // NOLINT
   // origin is in UTM zone 32
   double lonTest = 0.;  // UTM zone 31 and out of padding area of zone 32
-  ASSERT_THROW(utmProjector->forward({originLat, lonTest, 0.}), ForwardProjectionError);  // NOLINT
-  ASSERT_THROW(
-    utmProjectorNoOffsetThrow->forward({originLat, lonTest, 0.}),
-    ForwardProjectionError);  // NOLINT
+  ASSERT_THROW(utmProjector->forward({originLat, lonTest, 0.}), ForwardProjectionError);               // NOLINT
+  ASSERT_THROW(utmProjectorNoOffsetThrow->forward({originLat, lonTest, 0.}), ForwardProjectionError);  // NOLINT
 }
 
-TEST_F(UTMProjectionTest, TestReverseOutOfZoneButInPadding)
-{  // NOLINT
+TEST_F(UTMProjectionTest, TestReverseOutOfZoneButInPadding) {  // NOLINT
   // origin is in UTM zone 32
   double x = 207547.;  // UTM zone 31 but less than 100km away from zone 32
   double y = 5436767.;
@@ -88,8 +74,7 @@ TEST_F(UTMProjectionTest, TestReverseOutOfZoneButInPadding)
   ASSERT_THROW(utmProjectorNoOffsetThrow->reverse({x, y, 0.});, ReverseProjectionError);  // NOLINT
 }
 
-TEST_F(UTMProjectionTest, TestReverseOutOfZoneOutOfPadding)
-{  // NOLINT
+TEST_F(UTMProjectionTest, TestReverseOutOfZoneOutOfPadding) {  // NOLINT
   // origin is in UTM zone 32
   double x = 2000000.0;  // out of padding area of zone 32
   double y = 5000000.0;

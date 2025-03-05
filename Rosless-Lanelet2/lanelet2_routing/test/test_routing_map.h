@@ -1,6 +1,3 @@
-#include "lanelet2_routing/Forward.h"
-#include "lanelet2_routing/RoutingGraph.h"
-
 #include <gtest/gtest.h>
 #include <lanelet2_core/LaneletMap.h>
 #include <lanelet2_core/primitives/Point.h>
@@ -10,92 +7,79 @@
 #include <memory>
 #include <utility>
 
-/// The coordinates and relations for this test can be found in "LaneletTestMap.xml" which can be
-/// viewed in https://www.draw.io
-namespace lanelet
-{
-namespace routing
-{
-namespace tests
-{
+#include "lanelet2_routing/Forward.h"
+#include "lanelet2_routing/RoutingGraph.h"
 
-inline RoutingGraphPtr setUpGermanVehicleGraph(
-  LaneletMap & map, double laneChangeCost = 2., double participantHeight = 2.,
-  double minLaneChangeLength = 0.)
-{
+/// The coordinates and relations for this test can be found in "LaneletTestMap.xml" which can be viewed in
+/// https://www.draw.io
+namespace lanelet {
+namespace routing {
+namespace tests {
+
+inline RoutingGraphPtr setUpGermanVehicleGraph(LaneletMap& map, double laneChangeCost = 2.,
+                                               double participantHeight = 2., double minLaneChangeLength = 0.) {
   traffic_rules::TrafficRulesPtr trafficRules{traffic_rules::TrafficRulesFactory::create(
-    Locations::Germany, Participants::Vehicle, traffic_rules::TrafficRules::Configuration())};
-  RoutingCostPtrs costPtrs{
-    std::make_shared<RoutingCostDistance>(laneChangeCost, minLaneChangeLength),
-    std::make_shared<RoutingCostTravelTime>(laneChangeCost)};
+      Locations::Germany, Participants::Vehicle, traffic_rules::TrafficRules::Configuration())};
+  RoutingCostPtrs costPtrs{std::make_shared<RoutingCostDistance>(laneChangeCost, minLaneChangeLength),
+                           std::make_shared<RoutingCostTravelTime>(laneChangeCost)};
   RoutingGraph::Configuration configuration;
   configuration.insert(std::make_pair(RoutingGraph::ParticipantHeight, participantHeight));
   return RoutingGraph::build(map, *trafficRules, costPtrs, configuration);
 }
 
-inline RoutingGraphPtr setUpGermanPedestrianGraph(LaneletMap & map, double laneChangeCost = 2.)
-{
+inline RoutingGraphPtr setUpGermanPedestrianGraph(LaneletMap& map, double laneChangeCost = 2.) {
   traffic_rules::TrafficRulesPtr trafficRules{
-    traffic_rules::TrafficRulesFactory::create(Locations::Germany, Participants::Pedestrian)};
+      traffic_rules::TrafficRulesFactory::create(Locations::Germany, Participants::Pedestrian)};
   RoutingCostPtrs costPtrs{std::make_shared<RoutingCostDistance>(laneChangeCost)};
   return RoutingGraph::build(map, *trafficRules, costPtrs);
 }
 
-inline RoutingGraphPtr setUpGermanBicycleGraph(LaneletMap & map, double laneChangeCost = 2.)
-{
+inline RoutingGraphPtr setUpGermanBicycleGraph(LaneletMap& map, double laneChangeCost = 2.) {
   traffic_rules::TrafficRulesPtr trafficRules{
-    traffic_rules::TrafficRulesFactory::create(Locations::Germany, Participants::Bicycle)};
+      traffic_rules::TrafficRulesFactory::create(Locations::Germany, Participants::Bicycle)};
   RoutingCostPtrs costPtrs{std::make_shared<RoutingCostDistance>(laneChangeCost)};
   return RoutingGraph::build(map, *trafficRules, costPtrs);
 }
 
-class RoutingGraphTestData
-{
-public:
-  RoutingGraphTestData()
-  {
+class RoutingGraphTestData {
+ public:
+  RoutingGraphTestData() {
     initPoints();
     initLineStrings();
     initLanelets();
     initAreas();
-    laneletMap = std::make_shared<LaneletMap>(
-      lanelets, areas, std::unordered_map<Id, RegulatoryElementPtr>(),
-      std::unordered_map<Id, Polygon3d>(), lines, points);
+    laneletMap = std::make_shared<LaneletMap>(lanelets, areas, std::unordered_map<Id, RegulatoryElementPtr>(),
+                                              std::unordered_map<Id, Polygon3d>(), lines, points);
     vehicleGraph = setUpGermanVehicleGraph(*laneletMap, laneChangeCost);
     pedestrianGraph = setUpGermanPedestrianGraph(*laneletMap, laneChangeCost);
     bicycleGraph = setUpGermanBicycleGraph(*laneletMap, laneChangeCost);
   }
 
-  void addPoint(double x, double y, double z)
-  {
+  void addPoint(double x, double y, double z) {
     pointId++;
     points.insert(std::pair<Id, Point3d>(pointId, Point3d(pointId, x, y, z)));
   }
 
-  void addLine(const Points3d & points)
-  {
+  void addLine(const Points3d& points) {
     lineId++;
     lines.insert(std::pair<Id, LineString3d>(lineId, LineString3d(lineId, points)));
   }
 
-  void addLaneletVehicle(const LineString3d & left, const LineString3d & right)
-  {
+  void addLaneletVehicle(const LineString3d& left, const LineString3d& right) {
     laneletId++;
     Lanelet ll{laneletId, left, right};
     ll.setAttribute(AttributeName::Subtype, AttributeValueString::Road);
     lanelets.insert(std::make_pair(laneletId, ll));
   }
 
-  void addLaneletPedestrian(const LineString3d & left, const LineString3d & right)
-  {
+  void addLaneletPedestrian(const LineString3d& left, const LineString3d& right) {
     laneletId++;
     Lanelet ll{laneletId, left, right};
     ll.setAttribute(AttributeName::Subtype, AttributeValueString::Crosswalk);
     lanelets.insert(std::make_pair(laneletId, ll));
   }
 
-  void addAreaPedestrian(const LineStrings3d & outerBound)
-  {
+  void addAreaPedestrian(const LineStrings3d& outerBound) {
     Area area(areaId, outerBound);
     area.setAttribute(AttributeName::Subtype, AttributeValueString::Crosswalk);
     areas.emplace(areaId, area);
@@ -114,9 +98,8 @@ public:
   RoutingGraphPtr vehicleGraph, pedestrianGraph, bicycleGraph;
   LaneletMapPtr laneletMap;
 
-private:
-  void initPoints()
-  {
+ private:
+  void initPoints() {
     points.clear();
     addPoint(0., 1., 0.);  // p1
     addPoint(1., 1., 0.);
@@ -244,8 +227,7 @@ private:
     addPoint(19, 14, 0);  // p131
   }
 
-  void initLineStrings()
-  {
+  void initLineStrings() {
     lines.clear();
     addLine(Points3d{points.at(1), points.at(2)});  // l1001
     lines.at(1001).setAttribute(AttributeNamesString::LaneChange, true);
@@ -409,8 +391,7 @@ private:
     lines.at(1205).setAttribute(AttributeName::Type, AttributeValueString::LineThin);
     lines.at(1205).setAttribute(AttributeName::Subtype, AttributeValueString::Dashed);
   }
-  void initLanelets()
-  {
+  void initLanelets() {
     lanelets.clear();
     addLaneletVehicle(lines.at(1001), lines.at(1002));  // ll2001
     addLaneletVehicle(lines.at(1003), lines.at(1004));
@@ -485,78 +466,66 @@ private:
     addLaneletVehicle(lines.at(1216), lines.at(1215));  // ll2068
   }
 
-  void initAreas()
-  {
+  void initAreas() {
+    addAreaPedestrian({lines.at(1102), lines.at(1088), lines.at(1089), lines.at(1090), lines.at(1091), lines.at(1092),
+                       lines.at(1093), lines.at(1094)});                                           // ar3000
+    addAreaPedestrian({lines.at(1095), lines.at(1097), lines.at(1096), lines.at(1091).invert()});  // ar3001
+    //    addAreaPedestrian({lines.at(1096).invert(), lines.at(1092), lines.at(1103), lines.at(1104)});  // ar3002
     addAreaPedestrian(
-      {lines.at(1102), lines.at(1088), lines.at(1089), lines.at(1090), lines.at(1091),
-       lines.at(1092), lines.at(1093), lines.at(1094)});  // ar3000
-    addAreaPedestrian(
-      {lines.at(1095), lines.at(1097), lines.at(1096), lines.at(1091).invert()});  // ar3001
-    //    addAreaPedestrian({lines.at(1096).invert(), lines.at(1092), lines.at(1103),
-    //    lines.at(1104)});  // ar3002
-    addAreaPedestrian(
-      {lines.at(1096), lines.at(1104).invert(), lines.at(1103).invert(),
-       lines.at(1092).invert()});  // ar3002
+        {lines.at(1096), lines.at(1104).invert(), lines.at(1103).invert(), lines.at(1092).invert()});  // ar3002
     areas.at(3002).setAttribute(AttributeName::Subtype, AttributeValueString::Walkway);
   }
 };
 
-namespace
-{                                      // NOLINT
+namespace {                            // NOLINT
 static RoutingGraphTestData testData;  // NOLINT
 }  // namespace
 
-class RoutingGraphTest : public ::testing::Test
-{
-public:
-  const std::unordered_map<Id, Lanelet> & lanelets{testData.lanelets};
-  const std::unordered_map<Id, Area> & areas{testData.areas};
-  const std::unordered_map<Id, Point3d> & points{testData.points};
-  const std::unordered_map<Id, LineString3d> & lines{testData.lines};
+class RoutingGraphTest : public ::testing::Test {
+ public:
+  const std::unordered_map<Id, Lanelet>& lanelets{testData.lanelets};
+  const std::unordered_map<Id, Area>& areas{testData.areas};
+  const std::unordered_map<Id, Point3d>& points{testData.points};
+  const std::unordered_map<Id, LineString3d>& lines{testData.lines};
   const LaneletMapConstPtr laneletMap{testData.laneletMap};
 };
 
-class GermanVehicleGraph : public RoutingGraphTest
-{
-protected:
+class GermanVehicleGraph : public RoutingGraphTest {
+ protected:
   GermanVehicleGraph() { EXPECT_NO_THROW(graph->checkValidity()); }  // NOLINT
 
-public:
+ public:
   RoutingGraphConstPtr graph{testData.vehicleGraph};
   uint8_t numCostModules{2};
 };
 
-class GermanPedestrianGraph : public RoutingGraphTest
-{
-protected:
+class GermanPedestrianGraph : public RoutingGraphTest {
+ protected:
   GermanPedestrianGraph() { EXPECT_NO_THROW(graph->checkValidity()); }  // NOLINT
 
-public:
+ public:
   RoutingGraphConstPtr graph{testData.pedestrianGraph};
   uint8_t numCostModules{2};
 };
 
-class GermanBicycleGraph : public RoutingGraphTest
-{
-protected:
+class GermanBicycleGraph : public RoutingGraphTest {
+ protected:
   GermanBicycleGraph() { EXPECT_NO_THROW(graph->checkValidity()); }  // NOLINT
 
-public:
+ public:
   RoutingGraphConstPtr graph{testData.bicycleGraph};
   uint8_t numCostModules{2};
 };
 
 template <typename T>
-class AllGraphsTest : public T
-{
-};
+class AllGraphsTest : public T {};
 
 using AllGraphs = testing::Types<GermanVehicleGraph, GermanPedestrianGraph, GermanBicycleGraph>;
 
-#ifndef TEST_ROUTING_MAP_H_
+#ifndef TYPED_TEST_SUITE
 // backwards compability with old gtest versions
-#define TEST_ROUTING_MAP_H_
-#endif  // TEST_ROUTING_MAP_H_
+#define TYPED_TEST_SUITE TYPED_TEST_CASE
+#endif
 
 TYPED_TEST_SUITE(AllGraphsTest, AllGraphs);
 }  // namespace tests

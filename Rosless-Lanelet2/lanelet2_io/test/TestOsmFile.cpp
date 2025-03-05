@@ -1,12 +1,11 @@
+#include <sstream>
+
 #include "gtest/gtest.h"
 #include "lanelet2_io/io_handlers/OsmFile.h"
 
-#include <sstream>
-
 using namespace lanelet::osm;
 
-TEST(OsmFile, readWrite)
-{  // NOLINT
+TEST(OsmFile, readWrite) {  // NOLINT
   File file;
   // clang-format off
   file.nodes.emplace(std::make_pair(-1, Node{-1, {{"key", "value"}, {"key2", "value2"}}, {49, 8, 1}}));
@@ -24,8 +23,7 @@ TEST(OsmFile, readWrite)
   EXPECT_EQ(file2, file);
 }
 
-TEST(OsmFile, readEmptyFile)
-{  // NOLINT
+TEST(OsmFile, readEmptyFile) {  // NOLINT
   pugi::xml_document doc;
   doc.load_string("");
   Errors errors;
@@ -33,8 +31,7 @@ TEST(OsmFile, readEmptyFile)
   EXPECT_TRUE(errors.empty());
 }
 
-TEST(OsmFile, readFileWithoutMapData)
-{  // NOLINT
+TEST(OsmFile, readFileWithoutMapData) {  // NOLINT
   pugi::xml_document doc;
   doc.load_string("<osm></osm>");
   Errors errors;
@@ -42,8 +39,7 @@ TEST(OsmFile, readFileWithoutMapData)
   EXPECT_TRUE(errors.empty());
 }
 
-TEST(OsmFile, readFileWithIncompleteMapData)
-{  // NOLINT
+TEST(OsmFile, readFileWithIncompleteMapData) {  // NOLINT
   pugi::xml_document doc;
   doc.load_string(R"(<osm><way id="1"><nd ref="2"/></way><node/></osm>)");
   Errors errors;
@@ -51,8 +47,7 @@ TEST(OsmFile, readFileWithIncompleteMapData)
   EXPECT_FALSE(errors.empty());
 }
 
-TEST(OsmFile, readMapWithIncompleteRoles)
-{  // NOLINT
+TEST(OsmFile, readMapWithIncompleteRoles) {  // NOLINT
   pugi::xml_document doc;
   doc.load_string(R"(<osm>
                     <node id="1" lat="1" lon="1"/>
@@ -83,7 +78,7 @@ TEST(OsmFile, readMapWithIncompleteRoles)
   ASSERT_NE(file.relations.find(2), file.relations.end());
   EXPECT_EQ(file.relations[1].members.size(), 1UL);
   EXPECT_EQ(file.relations[2].members.size(), 3UL);
-  auto & members = file.relations[2].members;
+  auto& members = file.relations[2].members;
   EXPECT_EQ(members[0].first, "somerole");
   EXPECT_EQ(members[0].second->id, 1L);
   EXPECT_EQ(members[1].first, "somerole2");

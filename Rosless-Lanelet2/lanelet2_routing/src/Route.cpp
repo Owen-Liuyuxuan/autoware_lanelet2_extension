@@ -1,26 +1,22 @@
 #include "lanelet2_routing/Route.h"
 
-#include "lanelet2_routing/Exceptions.h"
-#include "lanelet2_routing/internal/Graph.h"
-#include "lanelet2_routing/internal/GraphUtils.h"
-#include "lanelet2_routing/internal/ShortestPath.h"
-
-#include <boost/graph/reverse_graph.hpp>
-
 #include <lanelet2_core/LaneletMap.h>
 #include <lanelet2_core/geometry/Lanelet.h>
 #include <lanelet2_core/primitives/Lanelet.h>
 #include <lanelet2_core/utility/Utilities.h>
 
+#include <boost/graph/reverse_graph.hpp>
 #include <unordered_map>
 
-namespace lanelet
-{
-namespace routing
-{
+#include "lanelet2_routing/Exceptions.h"
+#include "lanelet2_routing/internal/Graph.h"
+#include "lanelet2_routing/internal/GraphUtils.h"
+#include "lanelet2_routing/internal/ShortestPath.h"
 
-namespace
-{
+namespace lanelet {
+namespace routing {
+
+namespace {
 using internal::FilteredRouteGraph;
 using internal::RouteGraph;
 using internal::RouteVertexInfo;
@@ -29,14 +25,12 @@ using ConstLaneletPointMapIt = std::map<Id, Point2d>::iterator;
 using DebugEdge = std::pair<Id, Id>;
 
 /** @brief Creates a new point that represents a RouteElement in the debug lanelet map
- *  A new point at the center of gravity of the lanelet is created and added to the pointMap. Some
- * basic information like the ID is integrated in the attributes.
+ *  A new point at the center of gravity of the lanelet is created and added to the pointMap. Some basic information
+ * like the ID is integrated in the attributes.
  *  @param pointMap Map to add the point to
  *  @param element Route element that should be represented
  *  @return Iterator to the new entry in the point map */
-ConstLaneletPointMapIt createAndAddPoint(
-  std::map<Id, Point2d> & pointMap, const RouteVertexInfo & element)
-{
+ConstLaneletPointMapIt createAndAddPoint(std::map<Id, Point2d>& pointMap, const RouteVertexInfo& element) {
   ConstLanelet lanelet{element.lanelet};
   Point2d point;
   point.setId(lanelet.id());
@@ -52,10 +46,8 @@ ConstLaneletPointMapIt createAndAddPoint(
  *  @param pointMap Map of points that represent RouteElements
  *  @param from Start route element
  *  @param relations Relations that should be added */
-void addRelation(
-  std::map<DebugEdge, LineString3d> & edgeMap, std::map<Id, Point2d> & vertexMap,
-  const RouteVertexInfo & from, const RouteVertexInfo & to, RelationType relation)
-{
+void addRelation(std::map<DebugEdge, LineString3d>& edgeMap, std::map<Id, Point2d>& vertexMap,
+                 const RouteVertexInfo& from, const RouteVertexInfo& to, RelationType relation) {
   auto fromPointIt = vertexMap.find(from.lanelet.id());
   if (fromPointIt == vertexMap.end()) {
     fromPointIt = createAndAddPoint(vertexMap, from);
@@ -75,7 +67,7 @@ void addRelation(
     return;
   }
   std::string direction =
-    lineStringMapIt->second.front().id() == fromPointIt->first ? "relation_" : "relation_reverse_";
+      lineStringMapIt->second.front().id() == fromPointIt->first ? "relation_" : "relation_reverse_";
   for (size_t it = 1; it >= 1; it++) {  /// Finding the next unused attribute.
     auto attr = direction + std::to_string(it);
     if (!lineStringMapIt->second.hasAttribute(attr)) {
@@ -85,8 +77,7 @@ void addRelation(
   }
 }
 
-LaneletSequence remainingLaneImpl(RouteGraph::Vertex v, const FilteredRouteGraph & g)
-{
+LaneletSequence remainingLaneImpl(RouteGraph::Vertex v, const FilteredRouteGraph& g) {
   ConstLanelets lane;
   auto start = v;
   while (true) {
@@ -107,24 +98,20 @@ LaneletSequence remainingLaneImpl(RouteGraph::Vertex v, const FilteredRouteGraph
 }
 
 template <bool Backwards = false>
-LaneletRelations getRelations(RouteGraph::Vertex v, const FilteredRouteGraph & g)
-{
+LaneletRelations getRelations(RouteGraph::Vertex v, const FilteredRouteGraph& g) {
   auto out = internal::GetEdges<Backwards>{}(v, g);
   return utils::transform(out.first, out.second, [&g](auto e) {
     return LaneletRelation{g[internal::GetTarget<Backwards>{}(e, g)].lanelet, g[e].relation};
   });
 }
 template <bool Backwards = false>
-ConstLanelets getLanelets(RouteGraph::Vertex v, const FilteredRouteGraph & g)
-{
+ConstLanelets getLanelets(RouteGraph::Vertex v, const FilteredRouteGraph& g) {
   auto out = internal::GetEdges<Backwards>{}(v, g);
-  return utils::transform(out.first, out.second, [&g](auto e) {
-    return g[internal::GetTarget<Backwards>{}(e, g)].lanelet;
-  });
+  return utils::transform(out.first, out.second,
+                          [&g](auto e) { return g[internal::GetTarget<Backwards>{}(e, g)].lanelet; });
 }
 
-Optional<LaneletRelation> getSingleRelation(RouteGraph::Vertex v, const FilteredRouteGraph & g)
-{
+Optional<LaneletRelation> getSingleRelation(RouteGraph::Vertex v, const FilteredRouteGraph& g) {
   auto outEdges = boost::out_edges(v, g);
   if (outEdges.first == outEdges.second) {
     return {};
@@ -133,9 +120,7 @@ Optional<LaneletRelation> getSingleRelation(RouteGraph::Vertex v, const Filtered
 }
 
 template <bool Backwards = false>
-std::pair<Optional<RouteGraph::Vertex>, RelationType> getNextVertex(
-  RouteGraph::Vertex v, const FilteredRouteGraph & g)
-{
+std::pair<Optional<RouteGraph::Vertex>, RelationType> getNextVertex(RouteGraph::Vertex v, const FilteredRouteGraph& g) {
   auto out = internal::GetEdges<Backwards>{}(v, g);
   if (out.first == out.second) {
     return {};
@@ -147,19 +132,12 @@ std::pair<Optional<RouteGraph::Vertex>, RelationType> getNextVertex(
 
 Route::Route() = default;
 Route::~Route() noexcept = default;
-Route & Route::operator=(Route && other) noexcept = default;
-Route::Route(Route && other) noexcept = default;
-Route::Route(
-  LaneletPath shortestPath, std::unique_ptr<RouteGraph> graph,
-  LaneletSubmapConstPtr laneletSubmap) noexcept
-: graph_{std::move(graph)},
-  shortestPath_{std::move(shortestPath)},
-  laneletSubmap_{std::move(laneletSubmap)}
-{
-}
+Route& Route::operator=(Route&& other) noexcept = default;
+Route::Route(Route&& other) noexcept = default;
+Route::Route(LaneletPath shortestPath, std::unique_ptr<RouteGraph> graph, LaneletSubmapConstPtr laneletSubmap) noexcept
+    : graph_{std::move(graph)}, shortestPath_{std::move(shortestPath)}, laneletSubmap_{std::move(laneletSubmap)} {}
 
-LaneletPath Route::remainingShortestPath(const ConstLanelet & ll) const
-{
+LaneletPath Route::remainingShortestPath(const ConstLanelet& ll) const {
   auto iter = std::find(shortestPath_.begin(), shortestPath_.end(), ll);
   if (iter == shortestPath_.end()) {
     return LaneletPath{};
@@ -167,17 +145,15 @@ LaneletPath Route::remainingShortestPath(const ConstLanelet & ll) const
   if (!shortestPath_.empty() && shortestPath_.front() == shortestPath_.back()) {  // circular
     ConstLanelets llts{shortestPath_.begin(), shortestPath_.end()};
     llts.pop_back();
-    std::rotate(
-      llts.begin(), llts.begin() + std::distance(shortestPath_.begin(), iter), llts.end());
+    std::rotate(llts.begin(), llts.begin() + std::distance(shortestPath_.begin(), iter), llts.end());
     return LaneletPath{llts};
   }
   return LaneletPath{ConstLanelets{iter, shortestPath_.end()}};
 }
 
-LaneletSequence Route::fullLane(const ConstLanelet & ll) const
-{
-  // go back to the first lanelet of the lane (ie the first lanelet that has not exactly one
-  // predecessor) and then call remaining lane on it
+LaneletSequence Route::fullLane(const ConstLanelet& ll) const {
+  // go back to the first lanelet of the lane (ie the first lanelet that has not exactly one predecessor) and then call
+  // remaining lane on it
   auto v = graph_->getVertex(ll);
   if (!v) {
     return LaneletSequence{};
@@ -201,8 +177,7 @@ LaneletSequence Route::fullLane(const ConstLanelet & ll) const
   return remainingLaneImpl(*v, g);
 }
 
-LaneletSequence Route::remainingLane(const ConstLanelet & ll) const
-{
+LaneletSequence Route::remainingLane(const ConstLanelet& ll) const {
   auto v = graph_->getVertex(ll);
   if (!v) {
     return LaneletSequence{};
@@ -210,29 +185,25 @@ LaneletSequence Route::remainingLane(const ConstLanelet & ll) const
   return remainingLaneImpl(*v, graph_->withoutLaneChanges());
 }
 
-double Route::length2d() const
-{
-  return std::accumulate(
-    shortestPath_.begin(), shortestPath_.end(), 0.,
-    [](double num, const ConstLanelet & ll) { return num + geometry::length2d(ll); });
+double Route::length2d() const {
+  return std::accumulate(shortestPath_.begin(), shortestPath_.end(), 0.,
+                         [](double num, const ConstLanelet& ll) { return num + geometry::length2d(ll); });
 }
 
-size_t Route::numLanes() const
-{
+size_t Route::numLanes() const {
   std::set<LaneId> lanes;
-  auto & g = graph_->get();
+  auto& g = graph_->get();
   for (auto v : g.vertex_set()) {
     lanes.emplace(g[v].laneId);
   }
   return lanes.size();
 }
 
-LaneletMapPtr Route::getDebugLaneletMap() const
-{
+LaneletMapPtr Route::getDebugLaneletMap() const {
   // we need std::map because of its iterator validity guarantee at insertion
   std::map<DebugEdge, LineString3d> edgeMap;
   std::map<Id, Point2d> vertexMap;
-  const auto & g = graph_->get();
+  const auto& g = graph_->get();
   auto addEdge = [&](RouteGraph::Edge e) {
     addRelation(edgeMap, vertexMap, g[boost::source(e, g)], g[boost::target(e, g)], g[e].relation);
   };
@@ -241,23 +212,19 @@ LaneletMapPtr Route::getDebugLaneletMap() const
     std::for_each(outEdges.first, outEdges.second, addEdge);
   }
   // Mark shortest path
-  for (const auto & el : shortestPath_) {
+  for (const auto& el : shortestPath_) {
     vertexMap[el.id()].setAttribute("shortest_path", true);
   }
-  auto map = utils::createMap(utils::transform(edgeMap, [](auto & e) { return e.second; }));
-  for (const auto & it : vertexMap) {
+  auto map = utils::createMap(utils::transform(edgeMap, [](auto& e) { return e.second; }));
+  for (const auto& it : vertexMap) {
     map->add(utils::to3D(it.second));
   }
   return map;
 }
 
-size_t Route::size() const
-{
-  return boost::num_vertices(graph_->get());
-}
+size_t Route::size() const { return boost::num_vertices(graph_->get()); }
 
-LaneletRelations Route::followingRelations(const ConstLanelet & lanelet) const
-{
+LaneletRelations Route::followingRelations(const ConstLanelet& lanelet) const {
   auto v = graph_->getVertex(lanelet);
   if (!v) {
     return {};
@@ -265,8 +232,7 @@ LaneletRelations Route::followingRelations(const ConstLanelet & lanelet) const
   return getRelations(*v, graph_->withoutLaneChanges());
 }
 
-ConstLanelets Route::following(const ConstLanelet & lanelet) const
-{
+ConstLanelets Route::following(const ConstLanelet& lanelet) const {
   auto v = graph_->getVertex(lanelet);
   if (!v) {
     return {};
@@ -274,8 +240,7 @@ ConstLanelets Route::following(const ConstLanelet & lanelet) const
   return getLanelets(*v, graph_->withoutLaneChanges());
 }
 
-LaneletRelations Route::previousRelations(const ConstLanelet & lanelet) const
-{
+LaneletRelations Route::previousRelations(const ConstLanelet& lanelet) const {
   auto v = graph_->getVertex(lanelet);
   if (!v) {
     return {};
@@ -283,8 +248,7 @@ LaneletRelations Route::previousRelations(const ConstLanelet & lanelet) const
   return getRelations<true>(*v, graph_->withoutLaneChanges());
 }
 
-ConstLanelets Route::previous(const ConstLanelet & lanelet) const
-{
+ConstLanelets Route::previous(const ConstLanelet& lanelet) const {
   auto v = graph_->getVertex(lanelet);
   if (!v) {
     return {};
@@ -292,8 +256,7 @@ ConstLanelets Route::previous(const ConstLanelet & lanelet) const
   return getLanelets<true>(*v, graph_->withoutLaneChanges());
 }
 
-Optional<LaneletRelation> Route::leftRelation(const ConstLanelet & lanelet) const
-{
+Optional<LaneletRelation> Route::leftRelation(const ConstLanelet& lanelet) const {
   auto v = graph_->getVertex(lanelet);
   if (!v) {
     return {};
@@ -301,8 +264,7 @@ Optional<LaneletRelation> Route::leftRelation(const ConstLanelet & lanelet) cons
   return getSingleRelation(*v, graph_->somehowLeft());
 }
 
-LaneletRelations Route::leftRelations(const ConstLanelet & lanelet) const
-{
+LaneletRelations Route::leftRelations(const ConstLanelet& lanelet) const {
   LaneletRelations result;
   auto next = graph_->getVertex(lanelet);
   RelationType type;
@@ -315,8 +277,7 @@ LaneletRelations Route::leftRelations(const ConstLanelet & lanelet) const
   return result;
 }
 
-Optional<LaneletRelation> Route::rightRelation(const ConstLanelet & lanelet) const
-{
+Optional<LaneletRelation> Route::rightRelation(const ConstLanelet& lanelet) const {
   auto v = graph_->getVertex(lanelet);
   if (!v) {
     return {};
@@ -324,8 +285,7 @@ Optional<LaneletRelation> Route::rightRelation(const ConstLanelet & lanelet) con
   return getSingleRelation(*v, graph_->somehowRight());
 }
 
-LaneletRelations Route::rightRelations(const ConstLanelet & lanelet) const
-{
+LaneletRelations Route::rightRelations(const ConstLanelet& lanelet) const {
   LaneletRelations result;
   auto next = graph_->getVertex(lanelet);
   RelationType type;
@@ -338,23 +298,20 @@ LaneletRelations Route::rightRelations(const ConstLanelet & lanelet) const
   return result;
 }
 
-void Route::forEachSuccessor(const ConstLanelet & lanelet, const LaneletVisitFunction & f) const
-{
+void Route::forEachSuccessor(const ConstLanelet& lanelet, const LaneletVisitFunction& f) const {
   auto v = graph_->getVertex(lanelet);
   if (!v) {
     return;
   }
   auto g = graph_->withLaneChanges();
   internal::DijkstraStyleSearch<FilteredRouteGraph> search(g);
-  search.query(*v, [&](const internal::VertexVisitInformation & i) -> bool {
-    return f(LaneletVisitInformation{
-      graph_->get()[i.vertex].lanelet, graph_->get()[i.predecessor].lanelet, i.cost, i.length,
-      i.numLaneChanges});
+  search.query(*v, [&](const internal::VertexVisitInformation& i) -> bool {
+    return f(LaneletVisitInformation{graph_->get()[i.vertex].lanelet, graph_->get()[i.predecessor].lanelet, i.cost,
+                                     i.length, i.numLaneChanges});
   });
 }
 
-void Route::forEachPredecessor(const ConstLanelet & lanelet, const LaneletVisitFunction & f) const
-{
+void Route::forEachPredecessor(const ConstLanelet& lanelet, const LaneletVisitFunction& f) const {
   auto v = graph_->getVertex(lanelet);
   if (!v) {
     return;
@@ -362,15 +319,13 @@ void Route::forEachPredecessor(const ConstLanelet & lanelet, const LaneletVisitF
   auto g = graph_->withLaneChanges();
   auto gInv = boost::make_reverse_graph(g);
   internal::DijkstraStyleSearch<decltype(gInv)> search(gInv);
-  search.query(*v, [&](const internal::VertexVisitInformation & i) -> bool {
-    return f(LaneletVisitInformation{
-      graph_->get()[i.vertex].lanelet, graph_->get()[i.predecessor].lanelet, i.cost, i.length,
-      i.numLaneChanges});
+  search.query(*v, [&](const internal::VertexVisitInformation& i) -> bool {
+    return f(LaneletVisitInformation{graph_->get()[i.vertex].lanelet, graph_->get()[i.predecessor].lanelet, i.cost,
+                                     i.length, i.numLaneChanges});
   });
 }
 
-ConstLanelets Route::conflictingInRoute(const ConstLanelet & lanelet) const
-{
+ConstLanelets Route::conflictingInRoute(const ConstLanelet& lanelet) const {
   auto v = graph_->getVertex(lanelet);
   if (!v) {
     return {};
@@ -378,8 +333,7 @@ ConstLanelets Route::conflictingInRoute(const ConstLanelet & lanelet) const
   return getLanelets(*v, graph_->conflicting());
 }
 
-ConstLaneletOrAreas Route::conflictingInMap(const ConstLanelet & lanelet) const
-{
+ConstLaneletOrAreas Route::conflictingInMap(const ConstLanelet& lanelet) const {
   auto v = graph_->getVertex(lanelet);
   if (!v) {
     return {};
@@ -387,40 +341,31 @@ ConstLaneletOrAreas Route::conflictingInMap(const ConstLanelet & lanelet) const
   return graph_->get()[*v].conflictingInMap;
 }
 
-ConstLaneletOrAreas lanelet::routing::Route::allConflictingInMap() const
-{
-  auto & g = graph_->get();
+ConstLaneletOrAreas lanelet::routing::Route::allConflictingInMap() const {
+  auto& g = graph_->get();
   return utils::concatenateRange(g.vertex_set(), [&](auto v) {
-    auto & conf = g[v].conflictingInMap;
+    auto& conf = g[v].conflictingInMap;
     return std::make_pair(std::begin(conf), std::end(conf));
   });
 }
 
-bool Route::contains(const ConstLanelet & lanelet) const
-{
-  return !!graph_->getVertex(lanelet);
-}
+bool Route::contains(const ConstLanelet& lanelet) const { return !!graph_->getVertex(lanelet); }
 
 template <RelationType Expect>
-void checkRelationIs(
-  Route::Errors & errors, Id source, Id dest, RelationType sourceRel, RelationType targetRel)
-{
+void checkRelationIs(Route::Errors& errors, Id source, Id dest, RelationType sourceRel, RelationType targetRel) {
   if ((Expect & targetRel) != RelationType::None) {
     auto sourceStr = std::to_string(source);
     auto destStr = std::to_string(dest);
-    errors.emplace_back(
-      "Lanelet " + sourceStr + " is " + relationToString(sourceRel) + "of/with " + destStr +
-      ", but " + destStr + " is " + relationToString(targetRel) + " with/of if!");
+    errors.emplace_back("Lanelet " + sourceStr + " is " + relationToString(sourceRel) + "of/with " + destStr +
+                        ", but " + destStr + " is " + relationToString(targetRel) + " with/of if!");
   }
 }
-Route::Errors Route::checkValidity(bool throwOnError) const
-{
+Route::Errors Route::checkValidity(bool throwOnError) const {
   Errors errors;
   // All elements of the shortest path are in the route
-  for (const auto & ll : shortestPath_) {
+  for (const auto& ll : shortestPath_) {
     if (!contains(ll)) {
-      errors.emplace_back(
-        "Lanelet " + std::to_string(ll.id()) + " of shortest path is not part of the route!");
+      errors.emplace_back("Lanelet " + std::to_string(ll.id()) + " of shortest path is not part of the route!");
     }
   }
   // Check if all relations are back and forth
@@ -436,41 +381,38 @@ Route::Errors Route::checkValidity(bool throwOnError) const
     auto sourceRelation = g[e].relation;
     if (!exists) {
       if (g[e].relation != RelationType::Successor) {
-        errors.emplace_back(
-          "Lanelet " + std::to_string(sourceId) + " is " + relationToString(sourceRelation) +
-          " of/with lanelet " + std::to_string(targetId) + ", but there is no relation back!");
+        errors.emplace_back("Lanelet " + std::to_string(sourceId) + " is " + relationToString(sourceRelation) +
+                            " of/with lanelet " + std::to_string(targetId) + ", but there is no relation back!");
       }
       return;
     }
     auto targetRelation = g[eRev].relation;
     switch (sourceRelation) {
       case RelationType::Conflicting:
-        checkRelationIs<RelationType::Conflicting>(
-          errors, sourceId, targetId, sourceRelation, targetRelation);
+        checkRelationIs<RelationType::Conflicting>(errors, sourceId, targetId, sourceRelation, targetRelation);
         break;
       case RelationType::Left:
       case RelationType::AdjacentLeft:
-        checkRelationIs<RelationType::Right | RelationType::AdjacentRight>(
-          errors, sourceId, targetId, sourceRelation, targetRelation);
+        checkRelationIs<RelationType::Right | RelationType::AdjacentRight>(errors, sourceId, targetId, sourceRelation,
+                                                                           targetRelation);
         break;
       case RelationType::Right:
       case RelationType::AdjacentRight:
-        checkRelationIs<RelationType::Left | RelationType::AdjacentLeft>(
-          errors, sourceId, targetId, sourceRelation, targetRelation);
+        checkRelationIs<RelationType::Left | RelationType::AdjacentLeft>(errors, sourceId, targetId, sourceRelation,
+                                                                         targetRelation);
         break;
       case RelationType::Successor:  // anything is ok here or already checked for the reverse edge
         break;
       default:
-        errors.emplace_back(
-          "Unsupported relation type found in graph for lanelet " + std::to_string(sourceId) +
-          ": " + std::to_string(static_cast<RelationUnderlyingType>(g[eRev].relation)));
+        errors.emplace_back("Unsupported relation type found in graph for lanelet " + std::to_string(sourceId) + ": " +
+                            std::to_string(static_cast<RelationUnderlyingType>(g[eRev].relation)));
     }
   });
 
   if (throwOnError && !errors.empty()) {
     std::stringstream ss;
     ss << "Errors found in routing graph:";
-    for (const auto & err : errors) {
+    for (const auto& err : errors) {
       ss << "\n\t- " << err;
     }
     throw RoutingGraphError(ss.str());

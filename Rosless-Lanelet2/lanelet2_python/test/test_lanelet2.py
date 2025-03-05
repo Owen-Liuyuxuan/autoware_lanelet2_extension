@@ -1,21 +1,7 @@
 import unittest
-
 import lanelet2  # if we fail here, there is something wrong with registration
-from lanelet2.core import AttributeMap
-from lanelet2.core import BasicPoint2d
-from lanelet2.core import Lanelet
-from lanelet2.core import LaneletMap
-from lanelet2.core import LineString3d
-from lanelet2.core import Point3d
-from lanelet2.core import RegulatoryElement
-from lanelet2.core import TrafficLight
-from lanelet2.core import createMapFromLanelets
-from lanelet2.core import getId
-from lanelet2.geometry import boundingBox2d
-from lanelet2.geometry import distance
-from lanelet2.geometry import intersection
-from lanelet2.geometry import intersects2d
-from lanelet2.geometry import to2D
+from lanelet2.core import AttributeMap, getId, BasicPoint2d, Point3d, LineString3d, Lanelet, RegulatoryElement, TrafficLight, LaneletMap, createMapFromLanelets
+from lanelet2.geometry import distance, intersects2d, boundingBox2d, to2D, intersection
 
 
 def getAttributes():
@@ -120,5 +106,5 @@ class GeometryApiTestCase(unittest.TestCase):
         self.assertEqual(point_list[0].y, 0.0)
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     unittest.main()

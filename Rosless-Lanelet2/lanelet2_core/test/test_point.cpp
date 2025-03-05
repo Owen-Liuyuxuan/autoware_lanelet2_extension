@@ -1,23 +1,16 @@
-#include "lanelet2_core/geometry/Point.h"
-#include "lanelet2_core/primitives/Point.h"
-
 #include <gtest/gtest.h>
 
 #include <sstream>
 
+#include "lanelet2_core/geometry/Point.h"
+#include "lanelet2_core/primitives/Point.h"
+
 using namespace lanelet;
 
-constexpr bool isTwod(const BasicPoint2d & /*unused*/)
-{
-  return true;
-}
-constexpr bool isTwod(const BasicPoint3d & /*unused*/)
-{
-  return false;
-}
+constexpr bool isTwod(const BasicPoint2d& /*unused*/) { return true; }
+constexpr bool isTwod(const BasicPoint3d& /*unused*/) { return false; }
 
-TEST(testPoint, constructDestroy)
-{  // NOLINT
+TEST(testPoint, constructDestroy) {  // NOLINT
   Point3d p;
 
   p = Point3d(-1, 1, 2, 3, {{"key", "value"}});
@@ -35,8 +28,7 @@ TEST(testPoint, constructDestroy)
   EXPECT_THROW(Point3d(std::shared_ptr<PointData>(nullptr)), NullptrError);  // NOLINT
 }
 
-TEST(testPoint, convert)
-{  // NOLINT
+TEST(testPoint, convert) {  // NOLINT
   Point3d p(-1, 1, 2, 3, {{"key", "value"}});
   Point2d p2d = p;
   ConstPoint2d cp2d = p;
@@ -61,8 +53,7 @@ TEST(testPoint, convert)
   EXPECT_FALSE(isTwod(p.basicPoint()));
 }
 
-TEST(testPoint2d, twoDthreeD)
-{  // NOLINT
+TEST(testPoint2d, twoDthreeD) {  // NOLINT
   Point3d p(-1, 1, 2, 3);
   Point2d p2d = p;
   ConstPoint2d cp2d = p2d;
@@ -72,22 +63,19 @@ TEST(testPoint2d, twoDthreeD)
   EXPECT_EQ(3, cp2d.basicPoint2d().x());
 }
 
-TEST(testPoint3d, assign)
-{  // NOLINT
+TEST(testPoint3d, assign) {  // NOLINT
   Point3d p(-1, 1, 2, 3);
   p.basicPoint() = BasicPoint3d(4, 4, 4);
   EXPECT_EQ(4, p.x());
 }
 
-TEST(testPoint2d, assign)
-{  // NOLINT
+TEST(testPoint2d, assign) {  // NOLINT
   Point2d p(-1, 1, 2, 3);
   p.basicPoint() = BasicPoint2d(4, 4);
   EXPECT_EQ(4, p.x());
 }
 
-TEST(testPoint, distance)
-{  // NOLINT
+TEST(testPoint, distance) {  // NOLINT
   using geometry::distance;
   using traits::to2D;
   Point3d p1(-1, 1, 2, 3, {{"key", "value"}});
@@ -97,8 +85,7 @@ TEST(testPoint, distance)
   EXPECT_DOUBLE_EQ(1., distance(to2D(p1), to2D(p2)));
 }
 
-TEST(testPoint2d, stream)
-{  // NOLINT
+TEST(testPoint2d, stream) {  // NOLINT
   Point2d p1(-1, 1, 2, 3, {{"key", "value"}});
   std::string expect2d = "[id: -1 x: 1 y: 2]";
   std::stringstream ss;
@@ -111,8 +98,7 @@ TEST(testPoint2d, stream)
   EXPECT_EQ(expect2d, ss.str());
 }
 
-TEST(testPoint3d, stream)
-{  // NOLINT
+TEST(testPoint3d, stream) {  // NOLINT
   Point3d p1(-1, 1, 2, 3, {{"key", "value"}});
   std::string expect3d = "[id: -1 x: 1 y: 2 z: 3]";
   std::stringstream ss;

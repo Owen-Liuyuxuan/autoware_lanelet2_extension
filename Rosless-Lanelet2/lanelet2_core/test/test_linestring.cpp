@@ -1,14 +1,12 @@
+#include <gtest/gtest.h>
+
 #include "lanelet2_core/geometry/LineString.h"
 #include "lanelet2_core/primitives/LineString.h"
-
-#include <gtest/gtest.h>
 using namespace lanelet;
 
-class LineStringPoints : public ::testing::Test
-{
-protected:
-  void SetUp() override
-  {
+class LineStringPoints : public ::testing::Test {
+ protected:
+  void SetUp() override {
     Id id{1};
     p11 = Point3d(++id, 0., 0., 0.);
     p12 = Point3d(++id, 0., 1., 0.);
@@ -22,7 +20,7 @@ protected:
     p43 = Point3d(++id, 1, 1. + sqrt(3) / 3., 0.);
   }
 
-public:
+ public:
   Point3d p11, p12, p13;
   Point3d p21, p22, p23;
   Point3d p31, p32, p33;
@@ -30,12 +28,10 @@ public:
 };
 
 template <typename T>
-class Point2dTypeTest : public ::testing::Test
-{
-protected:
+class Point2dTypeTest : public ::testing::Test {
+ protected:
   using Point2dT = T;
-  void SetUp() override
-  {
+  void SetUp() override {
     Id id{1};
     p1 = Point2d(++id, 1., 0., 0.);
     p2 = Point2d(++id, 0., 1., 0.);
@@ -43,38 +39,33 @@ protected:
     p4 = Point2d(++id, 0., 1., 0.);
   }
 
-public:
+ public:
   Point2dT p1, p2, p3, p4;
 };
 
 template <typename T>
-class LineStringTypeTest : public LineStringPoints
-{
-protected:
+class LineStringTypeTest : public LineStringPoints {
+ protected:
   using LineStringT = T;
-  void SetUp() override
-  {
+  void SetUp() override {
     LineStringPoints::SetUp();
     Id id{10};
-    ls1 = LineStringT(
-      ++id, {p11, p12, p13},
-      AttributeMap{{AttributeNamesString::Type, AttributeValueString::Curbstone}});
+    ls1 =
+        LineStringT(++id, {p11, p12, p13}, AttributeMap{{AttributeNamesString::Type, AttributeValueString::Curbstone}});
     ls2 = LineStringT(++id, {p21, p22, p23});
     ls3 = LineStringT(++id, {p31, p32, p33});
     ls4 = LineStringT(++id, {p11, p12, p43});
   }
 
-public:
+ public:
   LineStringT ls1, ls2, ls3, ls4;
 };
 
 template <typename T>
-class CompoundLineStringTypeTest : public LineStringPoints
-{
-protected:
+class CompoundLineStringTypeTest : public LineStringPoints {
+ protected:
   using LineStringT = T;
-  void SetUp() override
-  {
+  void SetUp() override {
     LineStringPoints::SetUp();
     Id id{10};
     LineString3d tempLs1 = LineString3d{++id, {p11, p12}};
@@ -88,117 +79,76 @@ protected:
     ls4 = LineStringT({tempLs1, tempLs5});
   }
 
-public:
+ public:
   LineStringT ls1, ls2, ls3, ls4;
 };
 
 template <typename T>
-auto getZ(const T & p) -> std::enable_if_t<!traits::is2D<T>(), double>
-{
+auto getZ(const T& p) -> std::enable_if_t<!traits::is2D<T>(), double> {
   return p.z();
 }
 template <typename T>
-auto getZ(const T & /*p*/) -> std::enable_if_t<traits::is2D<T>(), double>
-{
+auto getZ(const T & /*p*/) -> std::enable_if_t<traits::is2D<T>(), double> {
   return 0.;
 }
 
 template <>
-class LineStringTypeTest<CompoundLineString2d>
-: public CompoundLineStringTypeTest<CompoundLineString2d>
-{
-};
+class LineStringTypeTest<CompoundLineString2d> : public CompoundLineStringTypeTest<CompoundLineString2d> {};
 
 template <>
-class LineStringTypeTest<CompoundLineString3d>
-: public CompoundLineStringTypeTest<CompoundLineString3d>
-{
-};
+class LineStringTypeTest<CompoundLineString3d> : public CompoundLineStringTypeTest<CompoundLineString3d> {};
 
 template <>
-class LineStringTypeTest<CompoundHybridLineString2d>
-: public CompoundLineStringTypeTest<CompoundHybridLineString2d>
-{
-};
+class LineStringTypeTest<CompoundHybridLineString2d> : public CompoundLineStringTypeTest<CompoundHybridLineString2d> {};
 
 template <>
-class LineStringTypeTest<CompoundHybridLineString3d>
-: public CompoundLineStringTypeTest<CompoundHybridLineString3d>
-{
-};
+class LineStringTypeTest<CompoundHybridLineString3d> : public CompoundLineStringTypeTest<CompoundHybridLineString3d> {};
 
 template <typename T>
-class AllLineStringsTest : public LineStringTypeTest<T>
-{
-};
+class AllLineStringsTest : public LineStringTypeTest<T> {};
 
 template <typename T>
-class NormalLineStringsTest : public LineStringTypeTest<T>
-{
-};
+class NormalLineStringsTest : public LineStringTypeTest<T> {};
 
 template <typename T>
-class MutableLineStringsTest : public LineStringTypeTest<T>
-{
-};
+class MutableLineStringsTest : public LineStringTypeTest<T> {};
 
 template <typename T>
-class PrimitiveLineStringsTest : public LineStringTypeTest<T>
-{
-};
+class PrimitiveLineStringsTest : public LineStringTypeTest<T> {};
 
 template <typename T>
-class NonHybridLineStringsTest : public LineStringTypeTest<T>
-{
-};
+class NonHybridLineStringsTest : public LineStringTypeTest<T> {};
 
 template <typename T>
-class HybridLineStringsTest : public LineStringTypeTest<T>
-{
-};
+class HybridLineStringsTest : public LineStringTypeTest<T> {};
 
 template <typename T>
-class ThreeDLineStringsTest : public LineStringTypeTest<T>
-{
-};
+class ThreeDLineStringsTest : public LineStringTypeTest<T> {};
 
 template <typename T>
-class TwoDLineStringsTest : public LineStringTypeTest<T>
-{
-};
+class TwoDLineStringsTest : public LineStringTypeTest<T> {};
 
 template <typename T>
-class TwoDPointsTest : public Point2dTypeTest<T>
-{
-};
+class TwoDPointsTest : public Point2dTypeTest<T> {};
 
 template <typename T>
-class BasicLineStringsTest : public LineStringTypeTest<T>
-{
-};
+class BasicLineStringsTest : public LineStringTypeTest<T> {};
 using TwoDPoints = testing::Types<BasicPoint2d, Point2d, ConstPoint2d>;
-using AllLineStrings = testing::Types<
-  LineString2d, LineString3d, ConstLineString2d, ConstLineString3d, ConstHybridLineString2d,
-  ConstHybridLineString3d, CompoundLineString2d, CompoundLineString3d, CompoundHybridLineString2d,
-  CompoundHybridLineString3d>;
-using NormalLineStrings =
-  testing::Types<LineString2d, LineString3d, ConstLineString2d, ConstLineString3d>;
-using ThreeDLineStrings = testing::Types<
-  LineString3d, ConstLineString3d, ConstHybridLineString3d, CompoundLineString3d,
-  CompoundHybridLineString3d>;
-using TwoDLineStrings = testing::Types<
-  LineString2d, ConstLineString2d, ConstHybridLineString2d, CompoundLineString2d,
-  CompoundHybridLineString2d>;
+using AllLineStrings = testing::Types<LineString2d, LineString3d, ConstLineString2d, ConstLineString3d,
+                                      ConstHybridLineString2d, ConstHybridLineString3d, CompoundLineString2d,
+                                      CompoundLineString3d, CompoundHybridLineString2d, CompoundHybridLineString3d>;
+using NormalLineStrings = testing::Types<LineString2d, LineString3d, ConstLineString2d, ConstLineString3d>;
+using ThreeDLineStrings = testing::Types<LineString3d, ConstLineString3d, ConstHybridLineString3d, CompoundLineString3d,
+                                         CompoundHybridLineString3d>;
+using TwoDLineStrings = testing::Types<LineString2d, ConstLineString2d, ConstHybridLineString2d, CompoundLineString2d,
+                                       CompoundHybridLineString2d>;
 using MutableLineStrings = testing::Types<LineString2d, LineString3d>;
-using PrimitiveLineStrings = testing::Types<
-  LineString2d, LineString3d, ConstLineString2d, ConstLineString3d, ConstHybridLineString2d,
-  ConstHybridLineString3d>;
-using NonHybridLineStrings = testing::Types<
-  LineString2d, LineString3d, ConstLineString2d, ConstLineString3d, CompoundLineString2d,
-  CompoundLineString3d>;
-using HybridLineStrings = testing::Types<
-  ConstHybridLineString2d, ConstHybridLineString3d, CompoundHybridLineString2d,
-  CompoundHybridLineString3d>;
+using PrimitiveLineStrings = testing::Types<LineString2d, LineString3d, ConstLineString2d, ConstLineString3d,
+                                            ConstHybridLineString2d, ConstHybridLineString3d>;
+using NonHybridLineStrings = testing::Types<LineString2d, LineString3d, ConstLineString2d, ConstLineString3d,
+                                            CompoundLineString2d, CompoundLineString3d>;
+using HybridLineStrings = testing::Types<ConstHybridLineString2d, ConstHybridLineString3d, CompoundHybridLineString2d,
+                                         CompoundHybridLineString3d>;
 
 using BasicLineStrings = testing::Types<BasicLineString2d, BasicLineString3d>;
 
@@ -217,46 +167,40 @@ TYPED_TEST_SUITE(NonHybridLineStringsTest, NonHybridLineStrings);
 TYPED_TEST_SUITE(HybridLineStringsTest, HybridLineStrings);
 TYPED_TEST_SUITE(BasicLineStringsTest, BasicLineStrings);
 
-TYPED_TEST(MutableLineStringsTest, id)
-{  // NOLINT
+TYPED_TEST(MutableLineStringsTest, id) {  // NOLINT
   this->ls1.setId(100);
   EXPECT_EQ(100, this->ls1.id());
 }
 
-TYPED_TEST(MutableLineStringsTest, readAttributes)
-{  // NOLINT
+TYPED_TEST(MutableLineStringsTest, readAttributes) {  // NOLINT
   EXPECT_TRUE(this->ls1.hasAttribute(AttributeName::Type));
   EXPECT_TRUE(this->ls1.hasAttribute(AttributeNamesString::Type));
   EXPECT_EQ(this->ls1.attribute(AttributeName::Type), AttributeValueString::Curbstone);
   EXPECT_EQ(this->ls1.attribute(AttributeNamesString::Type), AttributeValueString::Curbstone);
 }
 
-TYPED_TEST(PrimitiveLineStringsTest, constConversion)
-{  // NOLINT
+TYPED_TEST(PrimitiveLineStringsTest, constConversion) {  // NOLINT
   auto constLs = traits::toConst(this->ls1);
   EXPECT_EQ(constLs, this->ls1);
 }
 
-TYPED_TEST(AllLineStringsTest, iteration)
-{  // NOLINT
-  auto xs = utils::transform(this->ls1, [](const auto & elem) { return elem.x(); });
+TYPED_TEST(AllLineStringsTest, iteration) {  // NOLINT
+  auto xs = utils::transform(this->ls1, [](const auto& elem) { return elem.x(); });
   EXPECT_EQ(3ul, xs.size());
   for (auto x : xs) {
     EXPECT_EQ(0, x);
   }
 }
 
-TYPED_TEST(AllLineStringsTest, invert)
-{  // NOLINT
+TYPED_TEST(AllLineStringsTest, invert) {  // NOLINT
   auto invertLs = this->ls1.invert();
-  auto ys = utils::transform(invertLs, [](const auto & elem) { return elem.y(); });
+  auto ys = utils::transform(invertLs, [](const auto& elem) { return elem.y(); });
   ASSERT_EQ(3ul, ys.size());
   EXPECT_EQ(0, ys[2]);
   EXPECT_EQ(2, ys[0]);
 }
 
-TYPED_TEST(MutableLineStringsTest, invertAndPushBack)
-{  // NOLINT
+TYPED_TEST(MutableLineStringsTest, invertAndPushBack) {  // NOLINT
   using PointT = typename TypeParam::PointType;
   auto invertLs = this->ls1.invert();
   EXPECT_NE(invertLs, this->ls1);
@@ -268,8 +212,7 @@ TYPED_TEST(MutableLineStringsTest, invertAndPushBack)
   EXPECT_EQ(this->p22.id(), this->ls1[0].id());
 }
 
-TYPED_TEST(MutableLineStringsTest, invertAndInsertOne)
-{  // NOLINT
+TYPED_TEST(MutableLineStringsTest, invertAndInsertOne) {  // NOLINT
   using PointT = typename TypeParam::PointType;
   auto invertLs = this->ls1.invert();
   auto it = invertLs.insert(invertLs.begin() + 1, PointT(this->p21));
@@ -277,16 +220,14 @@ TYPED_TEST(MutableLineStringsTest, invertAndInsertOne)
   EXPECT_EQ(PointT(this->p21), this->ls1[2]);
 }
 
-TYPED_TEST(MutableLineStringsTest, invertAndErase)
-{  // NOLINT
+TYPED_TEST(MutableLineStringsTest, invertAndErase) {  // NOLINT
   auto invertLs = this->ls1.invert();
   auto it = invertLs.erase(invertLs.begin() + 1);
   EXPECT_EQ(2ul, this->ls1.size());
   EXPECT_EQ(this->ls1.front(), *it);
 }
 
-TYPED_TEST(MutableLineStringsTest, invertAndInsertMultiple)
-{  // NOLINT
+TYPED_TEST(MutableLineStringsTest, invertAndInsertMultiple) {  // NOLINT
   auto invertLs = this->ls1.invert();
   auto pts = std::vector<typename TypeParam::PointType>(this->ls2.begin(), this->ls2.end());
   auto it = invertLs.insert(invertLs.end(), pts.begin(), pts.end());
@@ -296,8 +237,7 @@ TYPED_TEST(MutableLineStringsTest, invertAndInsertMultiple)
   EXPECT_EQ(this->ls2.back(), invertLs.back());
 }
 
-TYPED_TEST(MutableLineStringsTest, invertAndResize)
-{  // NOLINT
+TYPED_TEST(MutableLineStringsTest, invertAndResize) {  // NOLINT
   auto invertLs = this->ls1.invert();
   invertLs.resize(2);
   ASSERT_EQ(2ul, invertLs.size());
@@ -305,8 +245,7 @@ TYPED_TEST(MutableLineStringsTest, invertAndResize)
   EXPECT_EQ(invertLs.back(), this->p12);
 }
 
-TYPED_TEST(TwoDLineStringsTest, bounds2d)
-{  // NOLINT
+TYPED_TEST(TwoDLineStringsTest, bounds2d) {  // NOLINT
   BoundingBox2d bbox = geometry::boundingBox2d(this->ls2);
   EXPECT_EQ(bbox.min().x(), -1);
   EXPECT_EQ(bbox.min().y(), 0);
@@ -314,8 +253,7 @@ TYPED_TEST(TwoDLineStringsTest, bounds2d)
   EXPECT_EQ(bbox.max().y(), 2);
 }
 
-TYPED_TEST(ThreeDLineStringsTest, bounds3d)
-{  // NOLINT
+TYPED_TEST(ThreeDLineStringsTest, bounds3d) {  // NOLINT
   BoundingBox3d bbox = geometry::boundingBox3d(this->ls1);
   EXPECT_EQ(bbox.min().x(), 0);
   EXPECT_EQ(bbox.min().y(), 0);
@@ -325,14 +263,12 @@ TYPED_TEST(ThreeDLineStringsTest, bounds3d)
   EXPECT_EQ(bbox.max().z(), 1);
 }
 
-TYPED_TEST(ThreeDLineStringsTest, distance3d)
-{  // NOLINT
+TYPED_TEST(ThreeDLineStringsTest, distance3d) {  // NOLINT
   EXPECT_NEAR(geometry::distance3d(this->ls1, this->ls2), 0.25, 0.05);
   EXPECT_DOUBLE_EQ(geometry::distance3d(this->ls2, this->ls3), 2.);
 }
 
-TYPED_TEST(AllLineStringsTest, length)
-{  // NOLINT
+TYPED_TEST(AllLineStringsTest, length) {  // NOLINT
   auto l = geometry::length(this->ls1);
   auto lSeg1 = geometry::rangedLength(std::begin(this->ls1), std::prev(std::end(this->ls1)));
   if (traits::is2D<TypeParam>()) {
@@ -343,12 +279,10 @@ TYPED_TEST(AllLineStringsTest, length)
   EXPECT_DOUBLE_EQ(1, lSeg1);
 }
 
-TYPED_TEST(MutableLineStringsTest, boostConvert)
-{  // NOLINT
-  auto equal = [](auto & ls1, auto & ls2) {
-    return std::equal(ls1.begin(), ls1.end(), ls2.begin(), ls2.end(), [](auto & p1, auto & p2) {
-      return p1.basicPoint() == p2.basicPoint();
-    });
+TYPED_TEST(MutableLineStringsTest, boostConvert) {  // NOLINT
+  auto equal = [](auto& ls1, auto& ls2) {
+    return std::equal(ls1.begin(), ls1.end(), ls2.begin(), ls2.end(),
+                      [](auto& p1, auto& p2) { return p1.basicPoint() == p2.basicPoint(); });
   };
   typename TypeParam::BasicLineString basicLineString;
   TypeParam convertedLineString;
@@ -358,16 +292,14 @@ TYPED_TEST(MutableLineStringsTest, boostConvert)
   EXPECT_PRED2(equal, testLs, convertedLineString);
 }
 
-TYPED_TEST(MutableLineStringsTest, boostAppend)
-{  // NOLINT
+TYPED_TEST(MutableLineStringsTest, boostAppend) {  // NOLINT
   typename TypeParam::BasicPointType p = this->ls2.front();
   auto testLs = this->ls1.invert();
   boost::geometry::append(testLs, p);
   EXPECT_EQ(testLs.back().basicPoint(), p);
 }
 
-TYPED_TEST(AllLineStringsTest, lengthRatios)
-{  // NOLINT
+TYPED_TEST(AllLineStringsTest, lengthRatios) {  // NOLINT
   auto lRatios = geometry::lengthRatios(this->ls1);
   ASSERT_EQ(2ul, lRatios.size());
   if (traits::is2D<TypeParam>()) {
@@ -377,15 +309,13 @@ TYPED_TEST(AllLineStringsTest, lengthRatios)
   }
 }
 
-TYPED_TEST(AllLineStringsTest, accumulatedLengthRatios)
-{  // NOLINT
+TYPED_TEST(AllLineStringsTest, accumulatedLengthRatios) {  // NOLINT
   auto lRatios = geometry::accumulatedLengthRatios(this->ls2);
   ASSERT_EQ(2ul, lRatios.size());
   EXPECT_DOUBLE_EQ(1, lRatios[1]);
 }
 
-TYPED_TEST(AllLineStringsTest, interpolatedPoint)
-{  // NOLINT
+TYPED_TEST(AllLineStringsTest, interpolatedPoint) {  // NOLINT
   const auto twoD = traits::is2D<TypeParam>();
   const auto pos = twoD ? 1.5 : 1 + std::sqrt(0.5);
   const auto l = geometry::length(this->ls1);
@@ -401,8 +331,7 @@ TYPED_TEST(AllLineStringsTest, interpolatedPoint)
   }
 }
 
-TYPED_TEST(AllLineStringsTest, nearestPoint)
-{  // NOLINT
+TYPED_TEST(AllLineStringsTest, nearestPoint) {  // NOLINT
   const auto twoD = traits::is2D<TypeParam>();
   auto pos = twoD ? 1.4 : 1 + std::sqrt(0.4);
   const auto l = geometry::length(this->ls1);
@@ -412,34 +341,27 @@ TYPED_TEST(AllLineStringsTest, nearestPoint)
   EXPECT_EQ(pInv, this->ls1[1]);
 }
 
-TYPED_TEST(AllLineStringsTest, segments)
-{  // NOLINT
+TYPED_TEST(AllLineStringsTest, segments) {  // NOLINT
   auto segment = this->ls1.segment(0);
   EXPECT_EQ(2ul, this->ls1.numSegments());
   EXPECT_EQ(segment.first, this->ls1[0]);
   EXPECT_EQ(segment.second, this->ls1[1]);
 }
 
-TYPED_TEST(AllLineStringsTest, segmentsInverse)
-{  // NOLINT
+TYPED_TEST(AllLineStringsTest, segmentsInverse) {  // NOLINT
   auto lsInv = this->ls1.invert();
   auto segment = lsInv.segment(0);
   EXPECT_EQ(segment.first, lsInv[0]);
   EXPECT_EQ(segment.second, lsInv[1]);
 }
 
-TYPED_TEST(TwoDPointsTest, checkCurvature)
-{
+TYPED_TEST(TwoDPointsTest, checkCurvature) {
   EXPECT_DOUBLE_EQ(1., geometry::curvature2d(this->p1, this->p2, this->p3));
-  EXPECT_DOUBLE_EQ(
-    std::numeric_limits<double>::infinity(), geometry::curvature2d(this->p1, this->p2, this->p4));
+  EXPECT_DOUBLE_EQ(std::numeric_limits<double>::infinity(), geometry::curvature2d(this->p1, this->p2, this->p4));
 }
 
-TYPED_TEST(TwoDLineStringsTest, signedDistance)
-{  // NOLINT
-  auto isLeft = [this](const BasicPoint2d & p) {
-    return geometry::signedDistance(this->ls2, p) > 0;
-  };
+TYPED_TEST(TwoDLineStringsTest, signedDistance) {  // NOLINT
+  auto isLeft = [this](const BasicPoint2d& p) { return geometry::signedDistance(this->ls2, p) > 0; };
   auto d = geometry::signedDistance(this->ls2, BasicPoint2d(2, -1));
   EXPECT_DOUBLE_EQ(-1., d);
   auto d2 = geometry::signedDistance(this->ls2, BasicPoint2d(3, 0.5));
@@ -453,11 +375,8 @@ TYPED_TEST(TwoDLineStringsTest, signedDistance)
   EXPECT_FALSE(isLeft(BasicPoint2d(-2, 5)));
 }
 
-TYPED_TEST(ThreeDLineStringsTest, signedDistance)
-{  // NOLINT
-  auto isLeft = [this](const BasicPoint3d & p) {
-    return geometry::signedDistance(this->ls1, p) > 0;
-  };
+TYPED_TEST(ThreeDLineStringsTest, signedDistance) {  // NOLINT
+  auto isLeft = [this](const BasicPoint3d& p) { return geometry::signedDistance(this->ls1, p) > 0; };
   auto d = geometry::signedDistance(this->ls1, BasicPoint3d(2, 0, 0));
   EXPECT_DOUBLE_EQ(-2., d);
   auto d2 = geometry::signedDistance(this->ls1, BasicPoint3d(-1, 1, 0));
@@ -467,15 +386,13 @@ TYPED_TEST(ThreeDLineStringsTest, signedDistance)
   EXPECT_FALSE(isLeft(BasicPoint3d(5, 5, -10)));
 }
 
-TYPED_TEST(ThreeDLineStringsTest, intersects3d)
-{  // NOLINT
+TYPED_TEST(ThreeDLineStringsTest, intersects3d) {  // NOLINT
   EXPECT_FALSE(geometry::intersects3d(this->ls1, this->ls3, 1.));
   EXPECT_TRUE(geometry::intersects3d(this->ls3, this->ls1, 3.));
   EXPECT_TRUE(geometry::intersects3d(this->ls2, this->ls1, 2.));
 }
 
-TYPED_TEST(TwoDLineStringsTest, arcCoordinates)
-{  // NOLINT
+TYPED_TEST(TwoDLineStringsTest, arcCoordinates) {  // NOLINT
   ArcCoordinates arcPoint = geometry::toArcCoordinates(this->ls1, BasicPoint2d(1, -1));
   EXPECT_EQ(-std::sqrt(2), arcPoint.distance);
   EXPECT_EQ(0, arcPoint.length);
@@ -484,16 +401,14 @@ TYPED_TEST(TwoDLineStringsTest, arcCoordinates)
   EXPECT_EQ(1.5, arcPoint2.length);
 }
 
-TYPED_TEST(TwoDLineStringsTest, projectedPoint)
-{  // NOLINT
+TYPED_TEST(TwoDLineStringsTest, projectedPoint) {  // NOLINT
   auto p = BasicPoint2d(0, 1.5);
   auto projectedPoint = geometry::project(this->ls1, p);
   EXPECT_DOUBLE_EQ(0, projectedPoint.x());
   EXPECT_DOUBLE_EQ(1.5, projectedPoint.y());
 }
 
-TYPED_TEST(PrimitiveLineStringsTest, align)
-{  // NOLINT
+TYPED_TEST(PrimitiveLineStringsTest, align) {  // NOLINT
   TypeParam ls3(20, {Point3d(21, 2., 0., 0.), Point3d(22, 1.5, 0.5, 0.)});
   auto aligned = geometry::align(this->ls1, ls3);
   EXPECT_EQ(aligned.first, this->ls1);
@@ -504,8 +419,7 @@ TYPED_TEST(PrimitiveLineStringsTest, align)
   EXPECT_EQ(aligned.second.invert(), this->ls1);
 }
 
-TYPED_TEST(HybridLineStringsTest, segmentLength)
-{  // NOLINT
+TYPED_TEST(HybridLineStringsTest, segmentLength) {  // NOLINT
   auto segment = this->ls1.segment(0);
   EXPECT_DOUBLE_EQ(geometry::length(segment), 1.);
 }
@@ -521,8 +435,7 @@ TYPED_TEST(HybridLineStringsTest, segmentLength)
  *    |
  *    O
  */
-TYPED_TEST(TwoDLineStringsTest, fromArcCoords)
-{
+TYPED_TEST(TwoDLineStringsTest, fromArcCoords) {
   Id id = 0;
   Point3d p1 = Point3d(++id, 0., 0.);
   Point3d p2 = Point3d(++id, 0., 10.);
@@ -531,8 +444,7 @@ TYPED_TEST(TwoDLineStringsTest, fromArcCoords)
   EXPECT_TRUE(boost::geometry::equals(ap, BasicPoint2d{-2, 5}));
 }
 
-TYPED_TEST(TwoDLineStringsTest, offset)
-{
+TYPED_TEST(TwoDLineStringsTest, offset) {
   Id id = 0;
   Point3d p1 = Point3d(++id, 1., 0.);
   Point3d p2 = Point3d(++id, 1., 1.);
@@ -540,8 +452,7 @@ TYPED_TEST(TwoDLineStringsTest, offset)
   Point3d p4 = Point3d(++id, 4., 3.);
   LineString3d ls(++id, Points3d{p1, p2, p3, p4});
   auto ap = geometry::offset(utils::to2D(ls), 1.);
-  BasicLineString2d comp(
-    {BasicPoint2d(0, 0), BasicPoint2d(0, 2), BasicPoint2d(3, 2), BasicPoint2d(3, 3)});
+  BasicLineString2d comp({BasicPoint2d(0, 0), BasicPoint2d(0, 2), BasicPoint2d(3, 2), BasicPoint2d(3, 3)});
   // required due to numeric approximation errors
   for (size_t i = 0; i < ls.size(); ++i) {
     EXPECT_NEAR(ap[i].x(), comp[i].x(), 1e-9);
@@ -559,25 +470,20 @@ TYPED_TEST(TwoDLineStringsTest, offset)
   Point3d p18 = Point3d(++id, 0.5, 1.5);
   Point3d p19 = Point3d(++id, 2, 1.5);
 
-  BasicLineString2d l1{
-    utils::toBasicPoint(utils::to2D(p11)), utils::toBasicPoint(utils::to2D(p12)),
-    utils::toBasicPoint(utils::to2D(p13))};
-  BasicLineString2d l2{
-    utils::toBasicPoint(utils::to2D(p11)), utils::toBasicPoint(utils::to2D(p12)),
-    utils::toBasicPoint(utils::to2D(p13a))};
+  BasicLineString2d l1{utils::toBasicPoint(utils::to2D(p11)), utils::toBasicPoint(utils::to2D(p12)),
+                       utils::toBasicPoint(utils::to2D(p13))};
+  BasicLineString2d l2{utils::toBasicPoint(utils::to2D(p11)), utils::toBasicPoint(utils::to2D(p12)),
+                       utils::toBasicPoint(utils::to2D(p13a))};
   auto lss = geometry::offset(l1, 0.5);
   EXPECT_TRUE(boost::geometry::equals(
-    lss, BasicLineString2d{
-           utils::toBasicPoint(utils::to2D(p14)), BasicPoint2d{0.5, 0.5}, BasicPoint2d{0, 0.5}}));
+      lss, BasicLineString2d{utils::toBasicPoint(utils::to2D(p14)), BasicPoint2d{0.5, 0.5}, BasicPoint2d{0, 0.5}}));
   auto lss2 = geometry::offset(l2, 0.5);
   EXPECT_TRUE(boost::geometry::equals(
-    lss2, BasicLineString2d{
-            utils::toBasicPoint(utils::to2D(p14)), utils::toBasicPoint(utils::to2D(p18)),
-            utils::toBasicPoint(utils::to2D(p19))}));
+      lss2, BasicLineString2d{utils::toBasicPoint(utils::to2D(p14)), utils::toBasicPoint(utils::to2D(p18)),
+                              utils::toBasicPoint(utils::to2D(p19))}));
 }
 
-TYPED_TEST(MutableLineStringsTest, closestSegment)
-{
+TYPED_TEST(MutableLineStringsTest, closestSegment) {
   traits::PointType<typename TestFixture::LineStringT> p3d(100000000000, 0, 1.5, 1.5);
   traits::PointType<typename TestFixture::LineStringT> ref3d(this->p12);
   auto bp = utils::toBasicPoint(p3d);
@@ -591,12 +497,10 @@ TYPED_TEST(MutableLineStringsTest, closestSegment)
   EXPECT_TRUE(boost::geometry::equals(b3dcs.first, refp));
 }
 
-TYPED_TEST(TwoDLineStringsTest, shiftLateral)
-{
+TYPED_TEST(TwoDLineStringsTest, shiftLateral) {
   EXPECT_EQ(this->ls4.size(), 3ul);
 
-  auto shifted = geometry::internal::shiftLateral(
-    this->ls4, 1, 1., geometry::internal::makeVincinity(this->ls4, 1));
+  auto shifted = geometry::internal::shiftLateral(this->ls4, 1, 1., geometry::internal::makeVincinity(this->ls4, 1));
   EXPECT_TRUE(boost::geometry::equals(shifted, BasicPoint2d(-1, 1. + sqrt(3) / 3)));
 }
 
@@ -606,8 +510,7 @@ TYPED_TEST(TwoDLineStringsTest, shiftLateral)
  *   |   |
  *   O   O
  */
-TEST(TwoDLineStringsTest, removeSelfIntersections)
-{
+TEST(TwoDLineStringsTest, removeSelfIntersections) {
   auto p1 = BasicPoint2d(2, 0);
   auto p2 = BasicPoint2d(2, 2);
   auto p3 = BasicPoint2d(3, 1);
@@ -622,8 +525,7 @@ TEST(TwoDLineStringsTest, removeSelfIntersections)
   EXPECT_TRUE(boost::geometry::equals(ret, l2));
 }
 
-TEST(TwoDLineStringsTest, extractConvex)
-{
+TEST(TwoDLineStringsTest, extractConvex) {
   auto p1 = BasicPoint2d(1, 0);
   auto p2 = BasicPoint2d(1, 1);
   auto p3 = BasicPoint2d(0, 1);
@@ -662,8 +564,7 @@ TEST(TwoDLineStringsTest, extractConvex)
  *
  */
 
-TEST(TwoDLineStringsTest, checkInversion)
-{
+TEST(TwoDLineStringsTest, checkInversion) {
   auto p1 = BasicPoint2d(3, 3);
   auto p2 = BasicPoint2d(3, 5);
   auto p3 = BasicPoint2d(0, 5);

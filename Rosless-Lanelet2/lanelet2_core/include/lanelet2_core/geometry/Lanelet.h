@@ -2,10 +2,8 @@
 
 #include "lanelet2_core/primitives/Lanelet.h"
 
-namespace lanelet
-{
-namespace geometry
-{
+namespace lanelet {
+namespace geometry {
 /**
  * @brief Checks whether a point is within or at the border of a lanelet
  * @param lanelet for the check
@@ -13,7 +11,7 @@ namespace geometry
  * @return true if the point is within or at the border, false otherwise
  */
 template <typename LaneletT>
-IfLL<LaneletT, bool> inside(const LaneletT & lanelet, const BasicPoint2d & point);
+IfLL<LaneletT, bool> inside(const LaneletT& lanelet, const BasicPoint2d& point);
 
 /**
  * @brief approximates length by sampling points along left bound
@@ -21,7 +19,7 @@ IfLL<LaneletT, bool> inside(const LaneletT & lanelet, const BasicPoint2d & point
  * avoids to calculate the centerline which might be expensive.
  */
 template <typename LaneletT>
-double approximatedLength2d(const LaneletT & lanelet);
+double approximatedLength2d(const LaneletT& lanelet);
 
 /**
  * @brief calculate length of centerline in 2d
@@ -29,7 +27,7 @@ double approximatedLength2d(const LaneletT & lanelet);
  * @return length in m
  */
 template <typename LaneletT>
-double length2d(const LaneletT & lanelet);
+double length2d(const LaneletT& lanelet);
 
 /**
  * @brief calculate length of centerline in 3d
@@ -37,7 +35,7 @@ double length2d(const LaneletT & lanelet);
  * @return length in m
  */
 template <typename LaneletT>
-double length3d(const LaneletT & lanelet);
+double length3d(const LaneletT& lanelet);
 
 /**
  * @brief calculates distance in 2d to the centerline of a lanelet.
@@ -48,7 +46,7 @@ double length3d(const LaneletT & lanelet);
  * Has linear complexity on the number of points in the lanelet.
  */
 template <typename LaneletT>
-double distanceToCenterline2d(const LaneletT & lanelet, const BasicPoint2d & point);
+double distanceToCenterline2d(const LaneletT& lanelet, const BasicPoint2d& point);
 
 /**
  * @brief calculates distance in 3d to centerline of a lanelet.
@@ -61,7 +59,7 @@ double distanceToCenterline2d(const LaneletT & lanelet, const BasicPoint2d & poi
  * Has linear complexity on the number of points in the lanelet.
  */
 template <typename LaneletT>
-double distanceToCenterline3d(const LaneletT & lanelet, const BasicPoint3d & point);
+double distanceToCenterline3d(const LaneletT& lanelet, const BasicPoint3d& point);
 
 /**
  * @brief calculates an up-right 2d bounding box
@@ -71,7 +69,7 @@ double distanceToCenterline3d(const LaneletT & lanelet, const BasicPoint3d & poi
  * Linear on number of points.
  */
 template <typename LaneletT>
-IfLL<LaneletT, BoundingBox2d> boundingBox2d(const LaneletT & lanelet);
+IfLL<LaneletT, BoundingBox2d> boundingBox2d(const LaneletT& lanelet);
 
 /**
  * @brief calculates 3d bounding box
@@ -79,7 +77,7 @@ IfLL<LaneletT, BoundingBox2d> boundingBox2d(const LaneletT & lanelet);
  * @return the bounding box
  */
 template <typename LaneletT>
-IfLL<LaneletT, BoundingBox3d> boundingBox3d(const LaneletT & lanelet);
+IfLL<LaneletT, BoundingBox3d> boundingBox3d(const LaneletT& lanelet);
 
 /**
  * @brief test whether two lanelets intersect in 2d.
@@ -92,7 +90,7 @@ IfLL<LaneletT, BoundingBox3d> boundingBox3d(const LaneletT & lanelet);
  * overlaps if you do not want this.
  */
 template <typename Lanelet1T, typename Lanelet2T>
-IfLL<Lanelet1T, bool> intersects2d(const Lanelet1T & lanelet, const Lanelet2T & otherLanelet);
+IfLL<Lanelet1T, bool> intersects2d(const Lanelet1T& lanelet, const Lanelet2T& otherLanelet);
 
 /**
  * @brief test whether two lanelets overlap in 2d.
@@ -100,7 +98,7 @@ IfLL<Lanelet1T, bool> intersects2d(const Lanelet1T & lanelet, const Lanelet2T & 
  * Returns true if the area shared by the two lanelets is >0.
  */
 template <typename Lanelet1T, typename Lanelet2T>
-IfLL<Lanelet1T, bool> overlaps2d(const Lanelet1T & lanelet, const Lanelet2T & otherLanelet);
+IfLL<Lanelet1T, bool> overlaps2d(const Lanelet1T& lanelet, const Lanelet2T& otherLanelet);
 /**
  * @brief test whether two lanelets intersect in 2d.
  * @param lanelet lanelet to check for
@@ -111,8 +109,8 @@ IfLL<Lanelet1T, bool> overlaps2d(const Lanelet1T & lanelet, const Lanelet2T & ot
  * @return true if lanelets have intersections.
  */
 template <typename Lanelet1T, typename Lanelet2T>
-IfLL<Lanelet1T, bool> intersects3d(
-  const Lanelet1T & lanelet, const Lanelet2T & otherLanelet, double heightTolerance = 3.);
+IfLL<Lanelet1T, bool> intersects3d(const Lanelet1T& lanelet, const Lanelet2T& otherLanelet,
+                                   double heightTolerance = 3.);
 
 /**
  * @brief test whether two lanelets overlap in 3d.
@@ -121,8 +119,7 @@ IfLL<Lanelet1T, bool> intersects3d(
  * Returns true if the area shared by the two lanelets is >0.
  */
 template <typename Lanelet1T, typename Lanelet2T>
-IfLL<Lanelet1T, bool> overlaps3d(
-  const Lanelet1T & lanelet, const Lanelet2T & otherLanelet, double heightTolerance = 3);
+IfLL<Lanelet1T, bool> overlaps3d(const Lanelet1T& lanelet, const Lanelet2T& otherLanelet, double heightTolerance = 3);
 /**
  * @brief calculates points of intersection between centerlines in 2d.
  * @param lanelet first lanelet to calculate from
@@ -134,9 +131,9 @@ IfLL<Lanelet1T, bool> overlaps3d(
  * @return vector of intersection points, of empty if none.
  */
 template <typename Lanelet1T, typename Lanelet2T>
-BasicPoints2d intersectCenterlines2d(
-  const Lanelet1T & lanelet, const Lanelet2T & otherLanelet,
-  std::vector<double> * distanceThis = nullptr, std::vector<double> * distanceOther = nullptr);
+BasicPoints2d intersectCenterlines2d(const Lanelet1T& lanelet, const Lanelet2T& otherLanelet,
+                                     std::vector<double>* distanceThis = nullptr,
+                                     std::vector<double>* distanceOther = nullptr);
 
 /**
  * @brief checks if a lanelet is direcly left of another by checking if they
@@ -146,7 +143,7 @@ BasicPoints2d intersectCenterlines2d(
  * important
  */
 template <typename Lanelet1T, typename Lanelet2T>
-IfLL<Lanelet1T, IfLL<Lanelet2T, bool>> leftOf(const Lanelet1T & left, const Lanelet2T & right);
+IfLL<Lanelet1T, IfLL<Lanelet2T, bool>> leftOf(const Lanelet1T& left, const Lanelet2T& right);
 
 /**
  * @brief checks if a lanelet is direcly right of another by checking if they
@@ -156,7 +153,7 @@ IfLL<Lanelet1T, IfLL<Lanelet2T, bool>> leftOf(const Lanelet1T & left, const Lane
  * important.
  */
 template <typename Lanelet1T, typename Lanelet2T>
-IfLL<Lanelet1T, IfLL<Lanelet2T, bool>> rightOf(const Lanelet1T & right, const Lanelet2T & left);
+IfLL<Lanelet1T, IfLL<Lanelet2T, bool>> rightOf(const Lanelet1T& right, const Lanelet2T& left);
 
 /**
  * @brief checks if a lanelet is the direct successor by checking if they
@@ -166,7 +163,7 @@ IfLL<Lanelet1T, IfLL<Lanelet2T, bool>> rightOf(const Lanelet1T & right, const La
  * important.
  */
 template <typename Lanelet1T, typename Lanelet2T>
-IfLL<Lanelet1T, IfLL<Lanelet2T, bool>> follows(const Lanelet1T & prev, const Lanelet2T & next);
+IfLL<Lanelet1T, IfLL<Lanelet2T, bool>> follows(const Lanelet1T& prev, const Lanelet2T& next);
 
 /**
  * @brief find a common line string in ll and other.
@@ -176,8 +173,9 @@ IfLL<Lanelet1T, IfLL<Lanelet2T, bool>> follows(const Lanelet1T & prev, const Lan
  * @return line string in ll if it is shared with other
  */
 template <typename Lanelet1T, typename Lanelet2T>
-IfLL<Lanelet1T, IfLL<Lanelet2T, Optional<ConstLineString3d>>> determineCommonLine(
-  const Lanelet1T & ll, const Lanelet2T & other, bool allowInverted = false);
+IfLL<Lanelet1T, IfLL<Lanelet2T, Optional<ConstLineString3d>>> determineCommonLine(const Lanelet1T& ll,
+                                                                                  const Lanelet2T& other,
+                                                                                  bool allowInverted = false);
 
 /**
  * @brief calculates the maximum velocity without exceding a maximum lateral
@@ -189,9 +187,8 @@ IfLL<Lanelet1T, IfLL<Lanelet2T, Optional<ConstLineString3d>>> determineCommonLin
  * locally.
  */
 template <typename LaneletT>
-Velocity maxCurveSpeed(
-  const LaneletT & lanelet, const BasicPoint2d & position,
-  const Acceleration & maxLateralAcceleration = 2.0 * units::MPS2());
+Velocity maxCurveSpeed(const LaneletT& lanelet, const BasicPoint2d& position,
+                       const Acceleration& maxLateralAcceleration = 2.0 * units::MPS2());
 }  // namespace geometry
 }  // namespace lanelet
 

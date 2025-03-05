@@ -1,29 +1,16 @@
 #!/usr/bin/env python
-import os
-import tempfile
-
 import lanelet2
-from lanelet2.core import AttributeMap
-from lanelet2.core import BasicPoint2d
-from lanelet2.core import BoundingBox2d
-from lanelet2.core import Lanelet
-from lanelet2.core import LaneletMap
-from lanelet2.core import LineString3d
-from lanelet2.core import Point2d
-from lanelet2.core import Point3d
-from lanelet2.core import TrafficLight
-from lanelet2.core import getId
+import tempfile
+import os
+from lanelet2.core import AttributeMap, TrafficLight, Lanelet, LineString3d, Point2d, Point3d, getId, \
+    LaneletMap, BoundingBox2d, BasicPoint2d
 from lanelet2.projection import UtmProjector
 
-example_file = os.path.join(
-    os.path.dirname(os.path.abspath(__file__)), "../../lanelet2_maps/res/mapping_example.osm"
-)
+example_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../lanelet2_maps/res/mapping_example.osm")
 if not os.path.exists(example_file):
     # location after installing
-    example_file = os.path.join(
-        os.path.dirname(os.path.abspath(__file__)),
-        "../../share/lanelet2_maps/res/mapping_example.osm",
-    )
+    example_file = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "../../share/lanelet2_maps/res/mapping_example.osm")
 
 
 def tutorial():
@@ -77,9 +64,7 @@ def part2regulatory_elements():
     regelem = TrafficLight(getId(), AttributeMap(), [light])
     lanelet.addRegulatoryElement(regelem)
     assert regelem in lanelet.regulatoryElements
-    lights = [
-        regelem for regelem in lanelet.regulatoryElements if isinstance(regelem, TrafficLight)
-    ]
+    lights = [regelem for regelem in lanelet.regulatoryElements if isinstance(regelem, TrafficLight)]
     assert regelem in lights
     assert light in lights[0].trafficLights
 
@@ -107,7 +92,7 @@ def part4reading_and_writing():
     map = LaneletMap()
     lanelet = get_a_lanelet()
     map.add(lanelet)
-    path = os.path.join(tempfile.mkdtemp(), "mapfile.osm")
+    path = os.path.join(tempfile.mkdtemp(), 'mapfile.osm')
     projector = UtmProjector(lanelet2.io.Origin(49, 8.4))
     lanelet2.io.write(path, map, projector)
     mapLoad, errors = lanelet2.io.loadRobust(path, projector)
@@ -117,9 +102,8 @@ def part4reading_and_writing():
 
 def part5traffic_rules():
     # this is just as you would expect
-    traffic_rules = lanelet2.traffic_rules.create(
-        lanelet2.traffic_rules.Locations.Germany, lanelet2.traffic_rules.Participants.Vehicle
-    )
+    traffic_rules = lanelet2.traffic_rules.create(lanelet2.traffic_rules.Locations.Germany,
+                                                  lanelet2.traffic_rules.Participants.Vehicle)
     lanelet = get_a_lanelet()
     lanelet.attributes["vehicle"] = "yes"
     assert traffic_rules.canPass(lanelet)
@@ -130,9 +114,8 @@ def part6routing():
     # and this as well
     projector = UtmProjector(lanelet2.io.Origin(49, 8.4))
     map = lanelet2.io.load(example_file, projector)
-    traffic_rules = lanelet2.traffic_rules.create(
-        lanelet2.traffic_rules.Locations.Germany, lanelet2.traffic_rules.Participants.Vehicle
-    )
+    traffic_rules = lanelet2.traffic_rules.create(lanelet2.traffic_rules.Locations.Germany,
+                                                  lanelet2.traffic_rules.Participants.Vehicle)
     graph = lanelet2.routing.RoutingGraph(map, traffic_rules)
     lanelet = map.laneletLayer[4984315]
     toLanelet = map.laneletLayer[2925017]
@@ -164,7 +147,6 @@ def hasPathFromTo(graph, start, target):
             raise TargetFound()
         else:
             return True
-
     try:
         graph.forEachSuccessor(start, raiseIfDestination)
         return False
@@ -184,5 +166,5 @@ def get_a_lanelet():
     return Lanelet(getId(), get_linestring_at_y(2), get_linestring_at_y(0))
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     tutorial()

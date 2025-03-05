@@ -11,17 +11,15 @@ For advanced usage, try `lanelet2_validate --help`.
 ## Adding Your Own Validators
 
 Before implementing your check, choose a suitable validator. There are three different types of validators:
-
-- _Map validators_ validate the primitives in the map and search for obvious mapping issues (tags, positioning, etc.)
-- _Traffic rule validators_ look for primitives that cannot be interpreted with the traffic rules chose by the user
-- _Routing graph validators_ check for issues in the routing graph, such as isolated nodes.
+* *Map validators* validate the primitives in the map and search for obvious mapping issues (tags, positioning, etc.)
+* *Traffic rule validators* look for primitives that cannot be interpreted with the traffic rules chose by the user
+* *Routing graph validators* check for issues in the routing graph, such as isolated nodes.
 
 Validators should check for one single thing only. Better implement too much validators than too few.
 
 To implement a validator, inherit from one of the base classes [BasicValidator.cpp](include/BasicValidator.cpp),
 and implement its operator() and the `name()` function. The name should be in the format "<check_type>.<check_name>".
 Then in a `*.cpp` file, register your validator with one of the registry functions like this:
-
 ```c++
 namespace {
 // or RegisterTrafficRuleValidator or RegisterRoutingGraphValidator...

@@ -1,32 +1,9 @@
 import unittest
-
 import lanelet2  # if we fail here, there is something wrong with lanelet2 registration
-from lanelet2.core import AttributeMap
-from lanelet2.core import BasicPoint2d
-from lanelet2.core import ConstLanelet
-from lanelet2.core import ConstLineString3d
-from lanelet2.core import Lanelet
-from lanelet2.core import LaneletMap
-from lanelet2.core import LineString3d
-from lanelet2.core import Point3d
-from lanelet2.core import RegulatoryElement
-from lanelet2.core import TrafficLight
-from lanelet2.core import createMapFromLanelets
-from lanelet2.core import getId
-from lanelet2.geometry import boundingBox2d
-from lanelet2.geometry import distance
-from lanelet2.geometry import equals
-from lanelet2.geometry import intersects2d
-from lanelet2.geometry import to2D
-from lanelet2.matching import ConstLaneletMatch
-from lanelet2.matching import ConstLaneletMatchProbabilistic
-from lanelet2.matching import Object2d
-from lanelet2.matching import ObjectWithCovariance2d
-from lanelet2.matching import Pose2d
-from lanelet2.matching import PositionCovariance2d
-from lanelet2.matching import getDeterministicMatches
-from lanelet2.matching import getProbabilisticMatches
-from lanelet2.matching import removeNonRuleCompliantMatches
+from lanelet2.core import AttributeMap, getId, BasicPoint2d, Point3d, LineString3d, Lanelet, RegulatoryElement, TrafficLight, LaneletMap, createMapFromLanelets, ConstLanelet, ConstLineString3d
+from lanelet2.geometry import distance, intersects2d, boundingBox2d, to2D, equals
+from lanelet2.matching import Pose2d, getDeterministicMatches, getProbabilisticMatches, Object2d, ObjectWithCovariance2d, PositionCovariance2d, removeNonRuleCompliantMatches
+from lanelet2.matching import ConstLaneletMatch, ConstLaneletMatchProbabilistic
 
 
 def get_sample_lanelet_map():
@@ -67,11 +44,11 @@ class ObjectsApiTestCase(unittest.TestCase):
         self.assertEqual(len(obj_with_cov_2d.absoluteHull), 0)
         self.assertEqual(obj_with_cov_2d.vonMisesKappa, 2)
 
-        pos_cov_2d = PositionCovariance2d(1.0, 2.0, 3.0)
+        pos_cov_2d = PositionCovariance2d(1., 2., 3.)
         self.assertTrue(isinstance(pos_cov_2d, PositionCovariance2d))
         self.assertEqual("1 3\n3 2", str(pos_cov_2d))
 
-        pose_2d = Pose2d(1.0, 2.0, 3.0)
+        pose_2d = Pose2d(1., 2., 3.)
         self.assertTrue(isinstance(pose_2d, Pose2d))
         self.assertEqual("x: 1\ny:  2\nphi: 3", str(pose_2d))
 
@@ -81,35 +58,26 @@ class MatchingApiTestCase(unittest.TestCase):
         mymap = get_sample_lanelet_map()
 
         obj = Object2d(1, Pose2d(1, 1, 0), [])
-        obj_with_cov = ObjectWithCovariance2d(
-            1, Pose2d(1, 1, 0), [], PositionCovariance2d(1.0, 1.0, 0.0), 2
-        )
+        obj_with_cov = ObjectWithCovariance2d(1, Pose2d(1, 1, 0), [], PositionCovariance2d(1., 1., 0.), 2)
 
-        obj_matches = getDeterministicMatches(mymap, obj, 1.0)
+        obj_matches = getDeterministicMatches(mymap, obj, 1.)
         self.assertEqual(len(obj_matches), 2)  # lanelet in both directions
         self.assertTrue(isinstance(obj_matches[0], ConstLaneletMatch))
 
-        obj_with_cov_matches = getProbabilisticMatches(mymap, obj_with_cov, 1.0)
+        obj_with_cov_matches = getProbabilisticMatches(mymap, obj_with_cov, 1.)
         self.assertEqual(len(obj_with_cov_matches), 2)  # lanelet in both directions
         self.assertTrue(isinstance(obj_with_cov_matches[0], ConstLaneletMatchProbabilistic))
 
-        traffic_rules = lanelet2.traffic_rules.create(
-            lanelet2.traffic_rules.Locations.Germany, lanelet2.traffic_rules.Participants.Vehicle
-        )
+        traffic_rules = lanelet2.traffic_rules.create(lanelet2.traffic_rules.Locations.Germany,
+                                                      lanelet2.traffic_rules.Participants.Vehicle)
 
         obj_matches_rule_compliant = removeNonRuleCompliantMatches(obj_matches, traffic_rules)
         self.assertEqual(len(obj_matches_rule_compliant), 1)  # lanelet only in one direction
         self.assertTrue(isinstance(obj_matches_rule_compliant[0], ConstLaneletMatch))
 
-        obj_with_cov_matches_rule_compliant = removeNonRuleCompliantMatches(
-            obj_with_cov_matches, traffic_rules
-        )
-        self.assertEqual(
-            len(obj_with_cov_matches_rule_compliant), 1
-        )  # lanelet only in one direction
-        self.assertTrue(
-            isinstance(obj_with_cov_matches_rule_compliant[0], ConstLaneletMatchProbabilistic)
-        )
+        obj_with_cov_matches_rule_compliant = removeNonRuleCompliantMatches(obj_with_cov_matches, traffic_rules)
+        self.assertEqual(len(obj_with_cov_matches_rule_compliant), 1)  # lanelet only in one direction
+        self.assertTrue(isinstance(obj_with_cov_matches_rule_compliant[0], ConstLaneletMatchProbabilistic))
         self.assertTrue(isinstance(obj_with_cov_matches_rule_compliant[0].lanelet, ConstLanelet))
         self.assertEqual(obj_with_cov_matches_rule_compliant[0].distance, 0)
         self.assertTrue(isinstance(obj_with_cov_matches_rule_compliant[0].mahalanobisDistSq, float))
@@ -122,5 +90,5 @@ class MatchingApiTestCase(unittest.TestCase):
         self.assertRaises(RuntimeError, removeNonRuleCompliantMatches, [obj], traffic_rules)
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     unittest.main()

@@ -1,12 +1,9 @@
 #pragma once
 #include <boost/geometry/strategies/cartesian/distance_projected_point.hpp>
-
 #include <memory>
 
-namespace lanelet
-{
-namespace helper
-{
+namespace lanelet {
+namespace helper {
 /**
  * @brief apply a function for each pair of adjacent elements in a range
  * @param first first element in range
@@ -16,8 +13,7 @@ namespace helper
  * This is useful for iterating over a the segments in a LineString.
  */
 template <typename FwIter, typename Func>
-void forEachPair(FwIter first, FwIter end, Func f)
-{
+void forEachPair(FwIter first, FwIter end, Func f) {
   if (first != end) {
     FwIter second = first;
     ++second;
@@ -40,8 +36,7 @@ void forEachPair(FwIter first, FwIter end, Func f)
  * implementing a search on segments.
  */
 template <typename FwIter, typename Func>
-FwIter forEachPairUntil(FwIter first, FwIter end, Func f)
-{
+FwIter forEachPairUntil(FwIter first, FwIter end, Func f) {
   if (first != end) {
     FwIter second = first;
     ++second;
@@ -56,16 +51,12 @@ FwIter forEachPairUntil(FwIter first, FwIter end, Func f)
 }
 
 template <typename InPointT, typename OutPointT>
-std::enable_if_t<std::is_same<InPointT, OutPointT>::value> convertOrAssign(
-  const InPointT & pIn, OutPointT & pOut)
-{
+std::enable_if_t<std::is_same<InPointT, OutPointT>::value> convertOrAssign(const InPointT& pIn, OutPointT& pOut) {
   pOut = pIn;
 }
 
 template <typename InPointT, typename OutPointT>
-std::enable_if_t<!std::is_same<InPointT, OutPointT>::value> convertOrAssign(
-  const InPointT & pIn, OutPointT & pOut)
-{
+std::enable_if_t<!std::is_same<InPointT, OutPointT>::value> convertOrAssign(const InPointT& pIn, OutPointT& pOut) {
   boost::geometry::convert(pIn, pOut);
 }
 
@@ -76,14 +67,11 @@ std::enable_if_t<!std::is_same<InPointT, OutPointT>::value> convertOrAssign(
  * additionally stores some information on the closest segment.
  */
 template <typename ProjPoint>
-class ProjectedPoint : public boost::geometry::strategy::distance::projected_point<>
-{
-public:
+class ProjectedPoint : public boost::geometry::strategy::distance::projected_point<> {
+ public:
   using Strategy = boost::geometry::strategy::distance::pythagoras<void>;
   template <typename Point1T, typename Point2T, typename CalculationResult>
-  auto updateClosestPoint(
-    const Point1T & pSeg1, const Point1T & pSeg2, Point2T & pProj, CalculationResult d) const
-  {
+  auto updateClosestPoint(const Point1T& pSeg1, const Point1T& pSeg2, Point2T& pProj, CalculationResult d) const {
     using namespace boost::geometry;
     if (result->dMin < 0 || d < result->dMin) {
       convert(pProj, result->projectedPoint);
@@ -94,9 +82,8 @@ public:
     return d;
   }
   template <typename Point, typename PointOfSegment>
-  inline typename calculation_type<Point, PointOfSegment>::type apply(
-    Point const & p, PointOfSegment const & p1, PointOfSegment const & p2) const
-  {
+  inline typename calculation_type<Point, PointOfSegment>::type apply(Point const& p, PointOfSegment const& p1,
+                                                                      PointOfSegment const& p2) const {
     using namespace boost::geometry;
     assert_dimension_equal<Point, PointOfSegment>();
 
@@ -105,9 +92,8 @@ public:
     // A projected point of points in Integer coordinates must be able to be
     // represented in FP.
     using FpVector =  // NOLINT
-      model::point<
-        CalculationResult, dimension<PointOfSegment>::value,
-        typename coordinate_system<PointOfSegment>::type>;
+        model::point<CalculationResult, dimension<PointOfSegment>::value,
+                     typename coordinate_system<PointOfSegment>::type>;
 
     FpVector v;
     FpVector w;
@@ -139,8 +125,7 @@ public:
     add_point(projected, v);
     return updateClosestPoint(p1, p2, projected, strategy.apply(p, projected));
   }
-  struct Result
-  {
+  struct Result {
     ProjPoint projectedPoint, segmentPoint1, segmentPoint2;
     double dMin{-1.};
   };
@@ -150,66 +135,51 @@ public:
 }  // namespace lanelet
 
 // Helper function definitions for our strategy.
-namespace boost
-{
-namespace geometry
-{
-namespace strategy
-{
-namespace distance
-{
-namespace services
-{
+namespace boost {
+namespace geometry {
+namespace strategy {
+namespace distance {
+namespace services {
 
 template <typename ProjPoint>
-struct tag<lanelet::helper::ProjectedPoint<ProjPoint>>
-{
+struct tag<lanelet::helper::ProjectedPoint<ProjPoint>> {
   typedef strategy_tag_distance_point_segment type;  // NOLINT
 };
 
 template <typename ProjPoint, typename P, typename PS>
 struct return_type<lanelet::helper::ProjectedPoint<ProjPoint>, P, PS>
-: lanelet::helper::ProjectedPoint<ProjPoint>::template calculation_type<P, PS>
-{
-};
+    : lanelet::helper::ProjectedPoint<ProjPoint>::template calculation_type<P, PS> {};
 
 template <typename ProjPoint>
-struct comparable_type<lanelet::helper::ProjectedPoint<ProjPoint>>
-{
+struct comparable_type<lanelet::helper::ProjectedPoint<ProjPoint>> {
   // Define a projected_point strategy with its underlying point-point-strategy
   // being comparable
   typedef lanelet::helper::ProjectedPoint<ProjPoint> type;  // NOLINT
 };
 
 template <typename ProjPoint>
-struct get_comparable<lanelet::helper::ProjectedPoint<ProjPoint>>
-{
+struct get_comparable<lanelet::helper::ProjectedPoint<ProjPoint>> {
   using comparable_type =  // NOLINT
-    typename comparable_type<lanelet::helper::ProjectedPoint<ProjPoint>>::type;
+      typename comparable_type<lanelet::helper::ProjectedPoint<ProjPoint>>::type;
 
-public:
-  static inline comparable_type apply(lanelet::helper::ProjectedPoint<ProjPoint> const & p)
-  {  // NOLINT
+ public:
+  static inline comparable_type apply(lanelet::helper::ProjectedPoint<ProjPoint> const& p) {  // NOLINT
     return p;
   }
 };
 
 template <typename ProjPoint, typename P, typename PS>
-struct result_from_distance<lanelet::helper::ProjectedPoint<ProjPoint>, P, PS>
-{
-private:
+struct result_from_distance<lanelet::helper::ProjectedPoint<ProjPoint>, P, PS> {
+ private:
   using return_type =  // NOLINT
-    typename return_type<lanelet::helper::ProjectedPoint<ProjPoint>, P, PS>::type;
+      typename return_type<lanelet::helper::ProjectedPoint<ProjPoint>, P, PS>::type;
 
-public:
+ public:
   template <typename T>
-  static inline return_type apply(
-    lanelet::helper::ProjectedPoint<ProjPoint> const &,  // NOLINT
-    T const & value)
-  {
+  static inline return_type apply(lanelet::helper::ProjectedPoint<ProjPoint> const&,  // NOLINT
+                                  T const& value) {
     typename lanelet::helper::ProjectedPoint<ProjPoint>::Strategy s;
-    return result_from_distance<
-      typename lanelet::helper::ProjectedPoint<ProjPoint>::Strategy, P, PS>::apply(s, value);
+    return result_from_distance<typename lanelet::helper::ProjectedPoint<ProjPoint>::Strategy, P, PS>::apply(s, value);
   }
 };
 }  // namespace services

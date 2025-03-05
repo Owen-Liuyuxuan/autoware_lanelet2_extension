@@ -1,36 +1,31 @@
 #pragma once
+#include <lanelet2_core/LaneletMap.h>
+
 #include <boost/serialization/map.hpp>
 #include <boost/serialization/serialization.hpp>
 #include <boost/serialization/shared_ptr.hpp>
 #include <boost/serialization/split_free.hpp>
 #include <boost/serialization/variant.hpp>
 #include <boost/serialization/vector.hpp>
-
-#include <lanelet2_core/LaneletMap.h>
-
 #include <map>
 #include <set>
 
-namespace lanelet
-{
-namespace impl
-{
+namespace lanelet {
+namespace impl {
 // these methods are there because serializing vectors on boost 1.54 is done through a proxy object.
 // this does not work here, because we need the real, final address for RegelemDeserialization.
 // In Boost 1.60 and up, this is fixed and a simple ar<<regelems would be enough.
 template <typename Archive, typename RegelemsT>
-void saveRegelems(Archive & ar, RegelemsT regelems)
-{
+void saveRegelems(Archive& ar, RegelemsT regelems) {
   auto size = regelems.size();
   ar << size;
-  for (auto & regelem : regelems) {
+  for (auto& regelem : regelems) {
     auto ncRegelem = std::const_pointer_cast<RegulatoryElement>(regelem);
     ar << ncRegelem;
   }
 }
 template <typename Archive, typename RegelemsT>
-void loadRegelems(Archive & ar, RegelemsT & regelems)
-{
+void loadRegelems(Archive& ar, RegelemsT& regelems) {
   size_t size{};
   ar >> size;
   regelems.resize(size);
@@ -41,78 +36,63 @@ void loadRegelems(Archive & ar, RegelemsT & regelems)
 }  // namespace impl
 }  // namespace lanelet
 
-namespace boost
-{
-namespace serialization
-{
+namespace boost {
+namespace serialization {
 template <typename Archive>
-void load(Archive & ar, lanelet::Attribute & p, unsigned int /*version*/)
-{
+void load(Archive& ar, lanelet::Attribute& p, unsigned int /*version*/) {
   std::string val;
-  ar & val;
+  ar& val;
   p = std::move(val);
 }
 
 template <typename Archive>
-void save(Archive & ar, const lanelet::Attribute & p, unsigned int /*version*/)
-{
-  ar & p.value();
+void save(Archive& ar, const lanelet::Attribute& p, unsigned int /*version*/) {
+  ar& p.value();
 }
 
 template <typename Archive>
-void load(Archive & ar, lanelet::AttributeMap & p, unsigned int /*version*/)
-{
+void load(Archive& ar, lanelet::AttributeMap& p, unsigned int /*version*/) {
   boost::serialization::load_map_collection(ar, p);
 }
 
 template <typename Archive>
-void save(Archive & ar, const lanelet::AttributeMap & p, unsigned int /*version*/)
-{
+void save(Archive& ar, const lanelet::AttributeMap& p, unsigned int /*version*/) {
   boost::serialization::stl::save_collection(ar, p);
 }
 
 template <typename Archive>
-void load(Archive & ar, lanelet::RuleParameterMap & p, unsigned int /*version*/)
-{
+void load(Archive& ar, lanelet::RuleParameterMap& p, unsigned int /*version*/) {
   boost::serialization::load_map_collection(ar, p);
 }
 
 template <typename Archive>
-void save(Archive & ar, const lanelet::RuleParameterMap & p, unsigned int /*version*/)
-{
+void save(Archive& ar, const lanelet::RuleParameterMap& p, unsigned int /*version*/) {
   boost::serialization::stl::save_collection(ar, p);
 }
 
 //! lanelet +data
 template <typename Archive>
-void serialize(Archive & /*ar*/, lanelet::LaneletData & /*p*/, unsigned int /*version*/)
-{
-}
+void serialize(Archive& /*ar*/, lanelet::LaneletData& /*p*/, unsigned int /*version*/) {}
 template <class Archive>
 // NOLINTNEXTLINE
-inline void save_construct_data(
-  Archive & ar, const lanelet::LaneletData * llt, unsigned int /*version*/)
-{
-  auto lltnc = const_cast<lanelet::LaneletData *>(llt);  // NOLINT
+inline void save_construct_data(Archive& ar, const lanelet::LaneletData* llt, unsigned int /*version*/) {
+  auto lltnc = const_cast<lanelet::LaneletData*>(llt);  // NOLINT
   ar << lltnc->id << lltnc->attributes << lltnc->leftBound() << lltnc->rightBound();
   lanelet::impl::saveRegelems(ar, llt->regulatoryElements());
   auto hasCenterline = llt->hasCustomCenterline();
   ar << hasCenterline;
   if (hasCenterline) {
     auto centerline = llt->centerline();
-    lanelet::LineString3d center(
-      std::const_pointer_cast<lanelet::LineStringData>(centerline.constData()),
-      centerline.inverted());
+    lanelet::LineString3d center(std::const_pointer_cast<lanelet::LineStringData>(centerline.constData()),
+                                 centerline.inverted());
     ar << center;
   }
 }
 
 template <class Archive>
 // NOLINTNEXTLINE
-inline void load_construct_data(
-  Archive & ar, lanelet::LaneletData * llt, unsigned int /*version*/
-)
-{
+inline void load_construct_data(Archive& ar, lanelet::LaneletData* llt, unsigned int /*version*/
+) {
   using namespace lanelet;
   Id id = 0;
   AttributeMap attrs;
@@ -120,8 +100,7 @@ inline void load_construct_data(
   LineString3d right;
   ar >> id >> attrs >> left >> right;
   new (llt) LaneletData(id, left, right, attrs);
-  lanelet::impl::loadRegelems(
-    ar, llt->regulatoryElements());  // must happen directly to the correct memory location
+  lanelet::impl::loadRegelems(ar, llt->regulatoryElements());  // must happen directly to the correct memory location
   bool hasCenterline = false;
   ar >> hasCenterline;
   if (hasCenterline) {
@@ -132,31 +111,27 @@ inline void load_construct_data(
 }
 
 template <typename Archive>
-void save(Archive & ar, const lanelet::Lanelet & l, unsigned int /*version*/)
-{
+void save(Archive& ar, const lanelet::Lanelet& l, unsigned int /*version*/) {
   auto inv = l.inverted();
   auto ptr = lanelet::utils::removeConst(l.constData());
   ar << inv << ptr;
 }
 template <typename Archive>
-void load(Archive & ar, lanelet::Lanelet & l, unsigned int /*version*/)
-{
+void load(Archive& ar, lanelet::Lanelet& l, unsigned int /*version*/) {
   std::shared_ptr<lanelet::LaneletData> ptr;
   bool inv = false;
   ar >> inv >> ptr;
   l = lanelet::Lanelet(ptr, inv);
 }
 template <typename Archive>
-void save(Archive & ar, const lanelet::ConstLanelet & l, unsigned int /*version*/)
-{
+void save(Archive& ar, const lanelet::ConstLanelet& l, unsigned int /*version*/) {
   auto inv = l.inverted();
   auto ptr = lanelet::utils::removeConst(l.constData());
   ar << inv << ptr;
 }
 
 template <typename Archive>
-void load(Archive & ar, lanelet::ConstLanelet & l, unsigned int /*version*/)
-{
+void load(Archive& ar, lanelet::ConstLanelet& l, unsigned int /*version*/) {
   std::shared_ptr<lanelet::LaneletData> ptr;
   bool inv = false;
   ar >> inv >> ptr;
@@ -164,40 +139,33 @@ void load(Archive & ar, lanelet::ConstLanelet & l, unsigned int /*version*/)
 }
 
 template <typename Archive>
-void save(Archive & ar, const lanelet::WeakLanelet & l, unsigned int /*version*/)
-{
+void save(Archive& ar, const lanelet::WeakLanelet& l, unsigned int /*version*/) {
   if (l.expired()) {
     throw lanelet::LaneletError("Can not serialize expired weak pointer!");
   }
   auto sp = l.lock();
-  ar & sp;
+  ar& sp;
 }
 template <typename Archive>
-void load(Archive & ar, lanelet::WeakLanelet & l, unsigned int /*version*/)
-{
+void load(Archive& ar, lanelet::WeakLanelet& l, unsigned int /*version*/) {
   lanelet::Lanelet lanelet;
-  ar & lanelet;
+  ar& lanelet;
   l = lanelet;
 }
 
 //! linestring + data
 template <typename Archive>
-void serialize(Archive & /*ar*/, lanelet::LineStringData & /*l*/, unsigned int /*version*/)
-{
-}
+void serialize(Archive& /*ar*/, lanelet::LineStringData& /*l*/, unsigned int /*version*/) {}
 template <class Archive>
 // NOLINTNEXTLINE
-inline void save_construct_data(
-  Archive & ar, const lanelet::LineStringData * l, unsigned int /*version*/)
-{
-  auto lnc = const_cast<lanelet::LineStringData *>(l);  // NOLINT
+inline void save_construct_data(Archive& ar, const lanelet::LineStringData* l, unsigned int /*version*/) {
+  auto lnc = const_cast<lanelet::LineStringData*>(l);  // NOLINT
   ar << lnc->id << lnc->attributes << lnc->points();
 }
 
 template <class Archive>
 // NOLINTNEXTLINE
-inline void load_construct_data(Archive & ar, lanelet::LineStringData * l, unsigned int /*version*/)
-{
+inline void load_construct_data(Archive& ar, lanelet::LineStringData* l, unsigned int /*version*/) {
   using namespace lanelet;
   Id id = 0;
   AttributeMap attr;
@@ -207,15 +175,13 @@ inline void load_construct_data(Archive & ar, lanelet::LineStringData * l, unsig
 }
 
 template <typename Archive>
-void save(Archive & ar, const lanelet::LineString3d & l, unsigned int /*version*/)
-{
+void save(Archive& ar, const lanelet::LineString3d& l, unsigned int /*version*/) {
   auto inv = l.inverted();
   auto ptr = lanelet::utils::removeConst(l.constData());
   ar << inv << ptr;
 }
 template <typename Archive>
-void load(Archive & ar, lanelet::LineString3d & l, unsigned int /*version*/)
-{
+void load(Archive& ar, lanelet::LineString3d& l, unsigned int /*version*/) {
   std::shared_ptr<lanelet::LineStringData> ptr;
   bool inv{};
   ar >> inv;
@@ -223,15 +189,13 @@ void load(Archive & ar, lanelet::LineString3d & l, unsigned int /*version*/)
   l = lanelet::LineString3d(ptr, inv);
 }
 template <typename Archive>
-void save(Archive & ar, const lanelet::Polygon3d & l, unsigned int /*version*/)
-{
+void save(Archive& ar, const lanelet::Polygon3d& l, unsigned int /*version*/) {
   auto inv = l.inverted();
   auto ptr = lanelet::utils::removeConst(l.constData());
   ar << inv << ptr;
 }
 template <typename Archive>
-void load(Archive & ar, lanelet::Polygon3d & l, unsigned int /*version*/)
-{
+void load(Archive& ar, lanelet::Polygon3d& l, unsigned int /*version*/) {
   std::shared_ptr<lanelet::LineStringData> ptr;
   bool inv{};
   ar >> inv;
@@ -239,16 +203,14 @@ void load(Archive & ar, lanelet::Polygon3d & l, unsigned int /*version*/)
   l = lanelet::Polygon3d(ptr, inv);
 }
 template <typename Archive>
-void save(Archive & ar, const lanelet::ConstLineString3d & l, unsigned int /*version*/)
-{
+void save(Archive& ar, const lanelet::ConstLineString3d& l, unsigned int /*version*/) {
   auto inv = l.inverted();
   auto ptr = lanelet::utils::removeConst(l.constData());
   ar << inv;
   ar << ptr;
 }
 template <typename Archive>
-void load(Archive & ar, lanelet::ConstLineString3d & l, unsigned int /*version*/)
-{
+void load(Archive& ar, lanelet::ConstLineString3d& l, unsigned int /*version*/) {
   std::shared_ptr<lanelet::LineStringData> ptr;
   bool inv{};
   ar >> inv;
@@ -257,30 +219,24 @@ void load(Archive & ar, lanelet::ConstLineString3d & l, unsigned int /*version*/
 }
 
 template <typename Archive>
-void serialize(Archive & ar, lanelet::LineString2d & ls, unsigned int /*version*/)
-{
+void serialize(Archive& ar, lanelet::LineString2d& ls, unsigned int /*version*/) {
   auto ls3d = lanelet::traits::to3D(ls);
-  ar & ls3d;
+  ar& ls3d;
   ls = lanelet::traits::to2D(ls3d);
 }
 
 //! point + data
 template <typename Archive>
-void serialize(Archive & /*ar*/, lanelet::PointData & /*l*/, unsigned int /*version*/)
-{
-}
+void serialize(Archive& /*ar*/, lanelet::PointData& /*l*/, unsigned int /*version*/) {}
 template <class Archive>
 // NOLINTNEXTLINE
-inline void save_construct_data(
-  Archive & ar, const lanelet::PointData * p, unsigned int /*version*/)
-{
+inline void save_construct_data(Archive& ar, const lanelet::PointData* p, unsigned int /*version*/) {
   ar << p->id << p->attributes << p->point.x() << p->point.y() << p->point.z();
 }
 
 template <class Archive>
 // NOLINTNEXTLINE
-inline void load_construct_data(Archive & ar, lanelet::PointData * p, unsigned int /*version*/)
-{
+inline void load_construct_data(Archive& ar, lanelet::PointData* p, unsigned int /*version*/) {
   using namespace lanelet;
   Id id = 0;
   AttributeMap attrs;
@@ -290,26 +246,22 @@ inline void load_construct_data(Archive & ar, lanelet::PointData * p, unsigned i
 }
 
 template <typename Archive>
-void save(Archive & ar, const lanelet::Point3d & p, unsigned int /*version*/)
-{
+void save(Archive& ar, const lanelet::Point3d& p, unsigned int /*version*/) {
   auto ptr = lanelet::utils::removeConst(p.constData());
   ar << ptr;
 }
 template <typename Archive>
-void load(Archive & ar, lanelet::Point3d & p, unsigned int /*version*/)
-{
+void load(Archive& ar, lanelet::Point3d& p, unsigned int /*version*/) {
   std::shared_ptr<lanelet::PointData> ptr;
   ar >> ptr;
   p = lanelet::Point3d(ptr);
 }
 template <typename Archive>
-void save(Archive & ar, const lanelet::ConstPoint3d & p, unsigned int /*version*/)
-{
+void save(Archive& ar, const lanelet::ConstPoint3d& p, unsigned int /*version*/) {
   ar << lanelet::utils::removeConst(p.constData());
 }
 template <typename Archive>
-void load(Archive & ar, lanelet::ConstPoint3d & p, unsigned int /*version*/)
-{
+void load(Archive& ar, lanelet::ConstPoint3d& p, unsigned int /*version*/) {
   std::shared_ptr<lanelet::PointData> ptr;
   ar >> ptr;
   p = lanelet::Point3d(ptr);
@@ -317,14 +269,11 @@ void load(Archive & ar, lanelet::ConstPoint3d & p, unsigned int /*version*/)
 
 //! area
 template <typename Archive>
-void serialize(Archive & /*ar*/, lanelet::AreaData & /*a*/, unsigned int /*version*/)
-{
-}
+void serialize(Archive& /*ar*/, lanelet::AreaData& /*a*/, unsigned int /*version*/) {}
 template <class Archive>
 // NOLINTNEXTLINE
-inline void save_construct_data(Archive & ar, const lanelet::AreaData * a, unsigned int /*version*/)
-{
-  auto anc = const_cast<lanelet::AreaData *>(a);  // NOLINT
+inline void save_construct_data(Archive& ar, const lanelet::AreaData* a, unsigned int /*version*/) {
+  auto anc = const_cast<lanelet::AreaData*>(a);  // NOLINT
   ar << anc->id;
   ar << anc->attributes;
   ar << anc->innerBounds();
@@ -334,8 +283,7 @@ inline void save_construct_data(Archive & ar, const lanelet::AreaData * a, unsig
 
 template <class Archive>
 // NOLINTNEXTLINE
-inline void load_construct_data(Archive & ar, lanelet::AreaData * a, unsigned int /*version*/)
-{
+inline void load_construct_data(Archive& ar, lanelet::AreaData* a, unsigned int /*version*/) {
   using namespace lanelet;
   Id id = 0;
   AttributeMap attrs;
@@ -347,76 +295,65 @@ inline void load_construct_data(Archive & ar, lanelet::AreaData * a, unsigned in
 }
 
 template <typename Archive>
-void save(Archive & ar, const lanelet::Area & a, unsigned int /*version*/)
-{
+void save(Archive& ar, const lanelet::Area& a, unsigned int /*version*/) {
   auto ptr = lanelet::utils::removeConst(a.constData());
   ar << ptr;
 }
 template <typename Archive>
-void load(Archive & ar, lanelet::Area & a, unsigned int /*version*/)
-{
+void load(Archive& ar, lanelet::Area& a, unsigned int /*version*/) {
   std::shared_ptr<lanelet::AreaData> ptr;
   ar >> ptr;
   a = lanelet::Area(ptr);
 }
 template <typename Archive>
-void save(Archive & ar, const lanelet::ConstArea & a, unsigned int /*version*/)
-{
+void save(Archive& ar, const lanelet::ConstArea& a, unsigned int /*version*/) {
   auto ptr = lanelet::utils::removeConst(a.constData());
   ar << ptr;
 }
 template <typename Archive>
-void load(Archive & ar, lanelet::ConstArea & a, unsigned int /*version*/)
-{
+void load(Archive& ar, lanelet::ConstArea& a, unsigned int /*version*/) {
   std::shared_ptr<lanelet::AreaData> ptr;
   ar >> ptr;
   a = lanelet::Area(ptr);
 }
 template <typename Archive>
-void save(Archive & ar, const lanelet::WeakArea & a, unsigned int /*version*/)
-{
+void save(Archive& ar, const lanelet::WeakArea& a, unsigned int /*version*/) {
   if (a.expired()) {
     throw lanelet::LaneletError("Can not serialize expired weak pointer!");
   }
   auto sp = a.lock();
-  ar & sp;
+  ar& sp;
 }
 template <typename Archive>
-void load(Archive & ar, lanelet::WeakArea & a, unsigned int /*version*/)
-{
+void load(Archive& ar, lanelet::WeakArea& a, unsigned int /*version*/) {
   lanelet::Area area;
-  ar & area;
+  ar& area;
   a = area;
 }
 
 //! Regulatory element
-// Regluatory elements can not be directly serialized, because we need the factory function to
-// create regelems of the correct type (ie child of RegulatoryElement)
-class RegelemSerialization
-{
-public:
-  bool currentlySerializing(const lanelet::RegulatoryElementPtr & regelem)
-  {
+// Regluatory elements can not be directly serialized, because we need the factory function to create regelems of the
+// correct type (ie child of RegulatoryElement)
+class RegelemSerialization {
+ public:
+  bool currentlySerializing(const lanelet::RegulatoryElementPtr& regelem) {
     if (serializing_.find(regelem->id()) == serializing_.end()) {
       serializing_.insert(regelem->id());
       return false;
     }
     return true;
   }  // true if this is already serialized
-private:
+ private:
   std::set<lanelet::Id> serializing_;
 };
-class RegelemDeserialization
-{
-  struct DeserialInfo
-  {
+class RegelemDeserialization {
+  struct DeserialInfo {
     lanelet::RegulatoryElementPtr deserialResult;
-    std::vector<lanelet::RegulatoryElementPtr *> toDeserialize;
+    std::vector<lanelet::RegulatoryElementPtr*> toDeserialize;
   };
 
-public:
-  bool currentlyDeserializing(lanelet::Id id, lanelet::RegulatoryElementPtr & regelem)
-  {
+ public:
+  bool currentlyDeserializing(lanelet::Id id, lanelet::RegulatoryElementPtr& regelem) {
     auto res = deserial_.find(id);
     if (res == deserial_.end()) {
       deserial_.emplace(id, DeserialInfo{});
@@ -431,36 +368,29 @@ public:
 
     return true;
   }
-  void deserializationDone(lanelet::RegulatoryElementPtr & regelem)
-  {
-    auto & entry = deserial_.find(regelem->id())->second;
-    for (auto & elem : entry.toDeserialize) {
+  void deserializationDone(lanelet::RegulatoryElementPtr& regelem) {
+    auto& entry = deserial_.find(regelem->id())->second;
+    for (auto& elem : entry.toDeserialize) {
       *elem = regelem;
     }
     entry.deserialResult = regelem;
   }
 
-private:
+ private:
   std::map<lanelet::Id, DeserialInfo> deserial_;
 };
 
 template <typename Archive>
-void serialize(Archive & /*ar*/, lanelet::RegulatoryElementData & /*r*/, unsigned int /*version*/)
-{
-}
+void serialize(Archive& /*ar*/, lanelet::RegulatoryElementData& /*r*/, unsigned int /*version*/) {}
 template <class Archive>
 // NOLINTNEXTLINE
-inline void save_construct_data(
-  Archive & ar, const lanelet::RegulatoryElementData * r, unsigned int /*version*/)
-{
+inline void save_construct_data(Archive& ar, const lanelet::RegulatoryElementData* r, unsigned int /*version*/) {
   ar << r->id << r->attributes << r->parameters;
 }
 
 template <class Archive>
 // NOLINTNEXTLINE
-inline void load_construct_data(
-  Archive & ar, lanelet::RegulatoryElementData * r, unsigned int /*version*/)
-{
+inline void load_construct_data(Archive& ar, lanelet::RegulatoryElementData* r, unsigned int /*version*/) {
   using namespace lanelet;
   Id id = 0;
   AttributeMap attr;
@@ -470,11 +400,10 @@ inline void load_construct_data(
 }
 
 template <typename Archive>
-void save(Archive & ar, const lanelet::RegulatoryElementPtr & r, unsigned int /*version*/)
-{
+void save(Archive& ar, const lanelet::RegulatoryElementPtr& r, unsigned int /*version*/) {
   auto id = r->id();
   ar << id;
-  auto & helper = ar.template get_helper<RegelemSerialization>(&ar);
+  auto& helper = ar.template get_helper<RegelemSerialization>(&ar);
   if (helper.currentlySerializing(r)) {
     return;
   }
@@ -483,9 +412,8 @@ void save(Archive & ar, const lanelet::RegulatoryElementPtr & r, unsigned int /*
 }
 
 template <typename Archive>
-void load(Archive & ar, lanelet::RegulatoryElementPtr & r, unsigned int /*version*/)
-{
-  auto & helper = ar.template get_helper<RegelemDeserialization>(&ar);
+void load(Archive& ar, lanelet::RegulatoryElementPtr& r, unsigned int /*version*/) {
+  auto& helper = ar.template get_helper<RegelemDeserialization>(&ar);
   lanelet::Id id = 0;
   ar >> id;
   if (helper.currentlyDeserializing(id, r)) {
@@ -500,25 +428,22 @@ void load(Archive & ar, lanelet::RegulatoryElementPtr & r, unsigned int /*versio
 }
 
 template <typename Archive>
-void save(Archive & ar, const lanelet::RegulatoryElementConstPtr & r, unsigned int /*version*/)
-{
+void save(Archive& ar, const lanelet::RegulatoryElementConstPtr& r, unsigned int /*version*/) {
   save(ar, const_pointer_cast<lanelet::RegulatoryElement>(r), 0);
 }
 
 template <typename Archive>
-void load(Archive & ar, lanelet::RegulatoryElementConstPtr & r, unsigned int /*version*/)
-{
+void load(Archive& ar, lanelet::RegulatoryElementConstPtr& r, unsigned int /*version*/) {
   load(ar, const_pointer_cast<lanelet::RegulatoryElement>(r), 0);
 }
 
 template <typename Archive>
-void save(Archive & ar, const lanelet::LaneletMap & m, unsigned int /*version*/)
-{
-  auto & mnc = const_cast<lanelet::LaneletMap &>(m);  // NOLINT
-  auto storeLayer = [&ar](auto & layer) {
+void save(Archive& ar, const lanelet::LaneletMap& m, unsigned int /*version*/) {
+  auto& mnc = const_cast<lanelet::LaneletMap&>(m);  // NOLINT
+  auto storeLayer = [&ar](auto& layer) {
     size_t size = layer.size();
     ar << size;
-    for (auto & pt : layer) {
+    for (auto& pt : layer) {
       ar << pt;
     }
   };
@@ -531,9 +456,8 @@ void save(Archive & ar, const lanelet::LaneletMap & m, unsigned int /*version*/)
 }
 
 template <typename Archive>
-void load(Archive & ar, lanelet::LaneletMap & m, unsigned int /*version*/)
-{
-  auto loadLayer = [&ar](auto & layerMap) {
+void load(Archive& ar, lanelet::LaneletMap& m, unsigned int /*version*/) {
+  auto loadLayer = [&ar](auto& layerMap) {
     using Prim = typename std::decay_t<decltype(layerMap)>::mapped_type;
     size_t size = 0;
     ar >> size;

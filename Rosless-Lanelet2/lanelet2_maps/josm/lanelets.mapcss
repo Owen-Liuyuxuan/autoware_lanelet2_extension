@@ -32,16 +32,16 @@ relation > way::foo{
     opacity: 1;
 }
 
-relation >[ref_line] way[type=stop] {
-    width: 8;
-    color: red;
-    opacity: 1;
+relation >[ref_line] way[type=stop] {  
+    width: 8; 
+    color: red; 
+    opacity: 1; 
 }
 
-relation >[ref_line] way[type!=stop] {
-    width: 6;
-    color: orange;
-    opacity: 1;
+relation >[ref_line] way[type!=stop] {  
+    width: 6; 
+    color: orange; 
+    opacity: 1; 
 }
 
 relation[type=regulatory_element][subtype=speed_limit] >[refers] way[type=traffic_sign]
@@ -132,11 +132,11 @@ way[type=traffic_light] >[index=2] node {
     icon-image: "style_images/traffic_light.png";
 }
 
-area[subtype=parking]
+area[subtype=parking] 
 {
     fill-color: blue;
 }
-area[subtype=exit]
+area[subtype=exit] 
 {
     fill-color: yellow;
 }
@@ -233,3 +233,5 @@ area[subtype=vegetation] {
 area[subtype=walkway] {
     fill-color: gray;
 }
+
+

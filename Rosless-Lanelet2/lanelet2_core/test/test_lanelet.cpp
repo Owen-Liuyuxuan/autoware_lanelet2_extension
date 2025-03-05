@@ -1,42 +1,35 @@
+#include <gtest/gtest.h>
+
+#include <iostream>
+
 #include "lanelet2_core/geometry/Area.h"
 #include "lanelet2_core/geometry/Lanelet.h"
 #include "lanelet2_core/geometry/LineString.h"
 #include "lanelet2_core/geometry/Polygon.h"
 #include "lanelet2_core/primitives/Lanelet.h"
 
-#include <gtest/gtest.h>
-
-#include <iostream>
-
 using namespace std::literals;
 using namespace lanelet;
 
-Lanelet bufferLanelet(Lanelet llt, double z)
-{
-  auto bufferPoints = [&llt, z](const auto & elem) {
+Lanelet bufferLanelet(Lanelet llt, double z) {
+  auto bufferPoints = [&llt, z](const auto& elem) {
     return Point3d(llt.id() + elem.id(), elem.x(), elem.y(), elem.z() + z);
   };
-  LineString3d left(
-    llt.id() + llt.leftBound().id(), utils::transform(llt.leftBound(), bufferPoints));
-  LineString3d right(
-    llt.id() + llt.rightBound().id(), utils::transform(llt.rightBound(), bufferPoints));
+  LineString3d left(llt.id() + llt.leftBound().id(), utils::transform(llt.leftBound(), bufferPoints));
+  LineString3d right(llt.id() + llt.rightBound().id(), utils::transform(llt.rightBound(), bufferPoints));
   return Lanelet(llt.id(), left, right);
 };
 
-void testHasIntersection(const ConstHybridLineString2d & ls, const ConstHybridLineString2d & lsRef)
-{
+void testHasIntersection(const ConstHybridLineString2d& ls, const ConstHybridLineString2d& lsRef) {
   Points2d intersectionPts;
   boost::geometry::intersection(ls, lsRef, intersectionPts);
-  for (auto & pt : intersectionPts) {
-    EXPECT_TRUE(
-      geometry::distance(pt, lsRef.front()) < 0.01 || geometry::distance(pt, lsRef.back()) < 0.01);
+  for (auto& pt : intersectionPts) {
+    EXPECT_TRUE(geometry::distance(pt, lsRef.front()) < 0.01 || geometry::distance(pt, lsRef.back()) < 0.01);
   }
 }
 
-void testCenterline(
-  const ConstLineString3d & centerline, const ConstLineString3d & leftBound,
-  const ConstLineString3d & rightBound)
-{
+void testCenterline(const ConstLineString3d& centerline, const ConstLineString3d& leftBound,
+                    const ConstLineString3d& rightBound) {
   EXPECT_GE(centerline.size(), 2ul);
   ConstHybridLineString2d lb(leftBound);
   ConstHybridLineString2d rb(rightBound);
@@ -45,11 +38,9 @@ void testCenterline(
   testHasIntersection(c, rb);
 }
 
-class LaneletTest : public ::testing::Test
-{
-protected:
-  void SetUp() override
-  {
+class LaneletTest : public ::testing::Test {
+ protected:
+  void SetUp() override {
     id = 0;
     p1 = Point3d(++id, 0., 1., 1.);
     p2 = Point3d(++id, 1., 1., 1.);
@@ -68,7 +59,7 @@ protected:
     constRitterLanelet = ritterLanelet;
   }
 
-public:
+ public:
   Id id{1};
   Point3d p1, p2, p3, p4, p5, p6, p7, p8, p9;
   LineString3d left, right, other, outside;
@@ -76,21 +67,18 @@ public:
   ConstLanelet constRitterLanelet;
 };
 
-TEST_F(LaneletTest, id)
-{  // NOLINT
+TEST_F(LaneletTest, id) {  // NOLINT
   ritterLanelet.setId(100);
   EXPECT_EQ(100, ritterLanelet.id());
   EXPECT_EQ(100, constRitterLanelet.id());
 }
 
-TEST_F(LaneletTest, nullptrConstruct)
-{                                                                            // NOLINT
+TEST_F(LaneletTest, nullptrConstruct) {                                      // NOLINT
   EXPECT_THROW(Lanelet(std::shared_ptr<LaneletData>()), NullptrError);       // NOLINT
   EXPECT_THROW(ConstLanelet(std::shared_ptr<LaneletData>()), NullptrError);  // NOLINT
 }
 
-TEST_F(LaneletTest, bounds)
-{  // NOLINT
+TEST_F(LaneletTest, bounds) {  // NOLINT
   EXPECT_EQ(left, ritterLanelet.leftBound());
   EXPECT_EQ(right, ritterLanelet.rightBound());
   EXPECT_EQ(left, constRitterLanelet.leftBound());
@@ -100,8 +88,7 @@ TEST_F(LaneletTest, bounds)
   EXPECT_EQ(other, constRitterLanelet.leftBound());
 }
 
-TEST_F(LaneletTest, attributes)
-{  // NOLINT
+TEST_F(LaneletTest, attributes) {  // NOLINT
   ritterLanelet.setAttribute("test", "value");
   ritterLanelet.setAttribute(AttributeName::Subtype, AttributeValueString::Road);
   EXPECT_TRUE(ritterLanelet.hasAttribute("test"));
@@ -112,8 +99,7 @@ TEST_F(LaneletTest, attributes)
   EXPECT_THROW(ritterLanelet.attribute("doesnotexist"), NoSuchAttributeError);  // NOLINT
 }
 
-TEST_F(LaneletTest, invert)
-{  // NOLINT
+TEST_F(LaneletTest, invert) {  // NOLINT
   auto invertedLanelet = ritterLanelet.invert();
   EXPECT_TRUE(invertedLanelet.inverted());
   EXPECT_NE(ritterLanelet, invertedLanelet);
@@ -131,8 +117,7 @@ TEST_F(LaneletTest, invert)
   EXPECT_EQ(left, constInvertedInvertedLanelet.leftBound());
 }
 
-TEST_F(LaneletTest, modifyInvert)
-{  // NOLINT
+TEST_F(LaneletTest, modifyInvert) {  // NOLINT
   auto invertedLanelet = ritterLanelet.invert();
   invertedLanelet.setLeftBound(right);
   invertedLanelet.setRightBound(left);
@@ -143,8 +128,7 @@ TEST_F(LaneletTest, modifyInvert)
   EXPECT_EQ(ritterLanelet.rightBound().front(), right.back());
 }
 
-TEST_F(LaneletTest, centerline)
-{  // NOLINT
+TEST_F(LaneletTest, centerline) {  // NOLINT
   auto centerline = ritterLanelet.centerline();
   testCenterline(centerline, ritterLanelet.leftBound(), ritterLanelet.rightBound());
   EXPECT_DOUBLE_EQ(double(geometry::length(centerline)), 1);
@@ -154,8 +138,7 @@ TEST_F(LaneletTest, centerline)
   EXPECT_EQ(invCenterline.front().y(), centerline.back().y());
 }
 
-TEST_F(LaneletTest, setCenterline)
-{  // NOLINT
+TEST_F(LaneletTest, setCenterline) {  // NOLINT
   ritterLanelet.setCenterline(other);
   EXPECT_EQ(other.id(), ritterLanelet.centerline().id());
   ritterLanelet.setRightBound(outside);
@@ -163,14 +146,12 @@ TEST_F(LaneletTest, setCenterline)
   EXPECT_EQ(other.id(), ritterLanelet.centerline().id());
 }
 
-TEST_F(LaneletTest, area)
-{  // NOLINT
+TEST_F(LaneletTest, area) {  // NOLINT
   EXPECT_DOUBLE_EQ(1, geometry::area(ritterLanelet.polygon2d()));
   EXPECT_DOUBLE_EQ(1, geometry::area(constRitterLanelet.polygon2d()));
 }
 
-TEST_F(LaneletTest, inside)
-{  // NOLINT
+TEST_F(LaneletTest, inside) {  // NOLINT
   using traits::to2D;
   EXPECT_TRUE(geometry::inside(ritterLanelet, to2D(p5)));   // point on edge
   EXPECT_TRUE(geometry::inside(ritterLanelet, to2D(p6)));   // point in middle
@@ -180,8 +161,7 @@ TEST_F(LaneletTest, inside)
   EXPECT_FALSE(geometry::inside(ritterLanelet, BasicPoint2d(-1, -1)));
 }
 
-TEST_F(LaneletTest, boundingbox)
-{  // NOLINT
+TEST_F(LaneletTest, boundingbox) {  // NOLINT
   auto box = geometry::boundingBox2d(ritterLanelet);
   EXPECT_DOUBLE_EQ(0, box.corner(BoundingBox2d::BottomLeft).x());
   EXPECT_DOUBLE_EQ(0, box.corner(BoundingBox2d::BottomLeft).y());
@@ -189,8 +169,7 @@ TEST_F(LaneletTest, boundingbox)
   EXPECT_DOUBLE_EQ(1, box.corner(BoundingBox2d::TopRight).y());
 }
 
-TEST_F(LaneletTest, intersects)
-{  // NOLINT
+TEST_F(LaneletTest, intersects) {  // NOLINT
   EXPECT_TRUE(geometry::intersects2d(ritterLanelet, constRitterLanelet));
   auto lanelet1 = Lanelet(++id, left, other);
   auto lanelet2 = Lanelet(++id, right, outside);
@@ -199,8 +178,7 @@ TEST_F(LaneletTest, intersects)
   EXPECT_TRUE(geometry::intersects2d(constRitterLanelet, lanelet1));
 }
 
-TEST_F(LaneletTest, overlaps)
-{  // NOLINT
+TEST_F(LaneletTest, overlaps) {  // NOLINT
   EXPECT_TRUE(geometry::overlaps2d(ritterLanelet, constRitterLanelet));
   auto lanelet1 = Lanelet(++id, left, other);
   auto lanelet2 = Lanelet(++id, right, outside);
@@ -209,20 +187,17 @@ TEST_F(LaneletTest, overlaps)
   EXPECT_TRUE(geometry::overlaps2d(constRitterLanelet, lanelet1));
 }
 
-TEST_F(LaneletTest, length)
-{  // NOLINT
+TEST_F(LaneletTest, length) {  // NOLINT
   EXPECT_FLOAT_EQ(geometry::length2d(ritterLanelet), 1);
 }
 
-TEST_F(LaneletTest, approxLength)
-{  // NOLINT
+TEST_F(LaneletTest, approxLength) {  // NOLINT
   auto l = geometry::approximatedLength2d(ritterLanelet);
   EXPECT_LT(0.5, l);
   EXPECT_GE(1, l);
 }
 
-TEST_F(LaneletTest, intersects3d)
-{  // NOLINT
+TEST_F(LaneletTest, intersects3d) {  // NOLINT
   using geometry::intersects3d;
   auto lanelet1 = Lanelet(++id, left, other);
   auto lanelet2 = Lanelet(++id, right, outside);
@@ -230,14 +205,12 @@ TEST_F(LaneletTest, intersects3d)
   EXPECT_TRUE(intersects3d(ritterLanelet, bufferLanelet(ritterLanelet, 0), 1.));
   EXPECT_FALSE(intersects3d(ritterLanelet, bufferLanelet(ritterLanelet, 2), 1.));
   EXPECT_FALSE(intersects3d(ritterLanelet, bufferLanelet(ritterLanelet, -2), 1.));
-  EXPECT_TRUE(
-    intersects3d(bufferLanelet(ritterLanelet, -100), bufferLanelet(ritterLanelet, -101), 3.));
+  EXPECT_TRUE(intersects3d(bufferLanelet(ritterLanelet, -100), bufferLanelet(ritterLanelet, -101), 3.));
   EXPECT_FALSE(intersects3d(lanelet1, lanelet2));
   EXPECT_TRUE(intersects3d(ritterLanelet, lanelet2, 3));
 }
 
-TEST_F(LaneletTest, overlaps3d)
-{  // NOLINT
+TEST_F(LaneletTest, overlaps3d) {  // NOLINT
   using geometry::overlaps3d;
   auto lanelet1 = Lanelet(++id, left, other);
   auto lanelet2 = Lanelet(++id, right, outside);
@@ -248,8 +221,7 @@ TEST_F(LaneletTest, overlaps3d)
   EXPECT_FALSE(overlaps3d(ritterLanelet, lanelet2, 3));
 }
 
-TEST_F(LaneletTest, distance)
-{  // NOLINT
+TEST_F(LaneletTest, distance) {  // NOLINT
   using traits::to2D;
   EXPECT_DOUBLE_EQ(0., geometry::distance2d(constRitterLanelet, to2D(p1)));
   EXPECT_DOUBLE_EQ(0., geometry::distance3d(constRitterLanelet, p5));
@@ -258,12 +230,10 @@ TEST_F(LaneletTest, distance)
   EXPECT_DOUBLE_EQ(0., geometry::distance2d(constRitterLanelet, Point2d(InvalId, 0, 0)));
   EXPECT_DOUBLE_EQ(1., geometry::distance2d(constRitterLanelet, Point2d(InvalId, -1, 0)));
   EXPECT_DOUBLE_EQ(std::sqrt(.5), geometry::distanceToCenterline3d(constRitterLanelet, p1));
-  EXPECT_DOUBLE_EQ(
-    0.5, geometry::distanceToCenterline2d(constRitterLanelet, Point2d(InvalId, 0, 0)));
+  EXPECT_DOUBLE_EQ(0.5, geometry::distanceToCenterline2d(constRitterLanelet, Point2d(InvalId, 0, 0)));
 }
 
-TEST_F(LaneletTest, comparison)
-{  // NOLINT
+TEST_F(LaneletTest, comparison) {  // NOLINT
   EXPECT_EQ(constRitterLanelet, ritterLanelet);
 
   auto invLanelet = ritterLanelet.invert();
@@ -272,16 +242,14 @@ TEST_F(LaneletTest, comparison)
   EXPECT_NE(Lanelet(), Lanelet());
 }
 
-TEST_F(LaneletTest, weakLanelet)
-{  // NOLINT
+TEST_F(LaneletTest, weakLanelet) {  // NOLINT
   WeakLanelet wll = ritterLanelet;
   EXPECT_EQ(wll, ritterLanelet);
   EXPECT_FALSE(wll.expired());
   EXPECT_EQ(wll.lock(), ritterLanelet);
 }
 
-TEST_F(LaneletTest, determineCommonLine)
-{  // NOLINT
+TEST_F(LaneletTest, determineCommonLine) {  // NOLINT
   Lanelet rightLL(++id, right, outside);
   auto res = geometry::determineCommonLine(ritterLanelet, rightLL);
   ASSERT_TRUE(!!res);
@@ -301,15 +269,13 @@ TEST_F(LaneletTest, determineCommonLine)
   EXPECT_EQ(*res, right);
 }
 
-TEST(LaneletBasic, emptyLanelet)
-{  // NOLINT
+TEST(LaneletBasic, emptyLanelet) {  // NOLINT
   Lanelet empty;
   EXPECT_EQ(empty.polygon2d().size(), 0ul);
   EXPECT_EQ(empty.centerline().size(), 0ul);
 }
 
-Lanelet buildComplexTestCase()
-{
+Lanelet buildComplexTestCase() {
   /*
    * Shape looks roughly like this:
    *  |  |\    /| |
@@ -334,8 +300,7 @@ Lanelet buildComplexTestCase()
   return lanelet;
 }
 
-Lanelet buildLinearTestCase(size_t numPoints)
-{
+Lanelet buildLinearTestCase(size_t numPoints) {
   Id id{1};
   LineString3d left(++id);
   LineString3d right(++id);
@@ -346,8 +311,7 @@ Lanelet buildLinearTestCase(size_t numPoints)
   return Lanelet(++id, left, right);
 }
 
-Lanelet buildTouchingTestCase(bool inverted)
-{
+Lanelet buildTouchingTestCase(bool inverted) {
   /*
    * Shape:
    * \__
@@ -365,29 +329,25 @@ Lanelet buildTouchingTestCase(bool inverted)
   return inverted ? Lanelet(++id, right.invert(), left.invert()) : Lanelet(++id, left, right);
 }
 
-TEST(ComplexLaneletTest, complexCenterline)
-{  // NOLINT
+TEST(ComplexLaneletTest, complexCenterline) {  // NOLINT
   auto lanelet = buildComplexTestCase();
   auto centerline = lanelet.centerline();
   testCenterline(centerline, lanelet.leftBound(), lanelet.rightBound());
 }
 
-TEST(ComplexLaneletTest, linearCenterline)
-{  // NOLINT
+TEST(ComplexLaneletTest, linearCenterline) {  // NOLINT
   auto lanelet = buildLinearTestCase(20);
   auto centerline = lanelet.centerline();
   testCenterline(centerline, lanelet.leftBound(), lanelet.rightBound());
 }
 
-TEST(ComplexLaneletTest, touchingCenterlineForward)
-{  // NOLINT
+TEST(ComplexLaneletTest, touchingCenterlineForward) {  // NOLINT
   auto lanelet = buildTouchingTestCase(false);
   auto centerline = lanelet.centerline();
   testCenterline(centerline, lanelet.leftBound(), lanelet.rightBound());
 }
 
-TEST(ComplexLaneletTest, touchingCenterlineBackward)
-{  // NOLINT
+TEST(ComplexLaneletTest, touchingCenterlineBackward) {  // NOLINT
   auto lanelet = buildTouchingTestCase(true);
   auto centerline = lanelet.centerline();
   testCenterline(centerline, lanelet.leftBound(), lanelet.rightBound());

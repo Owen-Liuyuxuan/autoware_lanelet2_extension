@@ -1,5 +1,3 @@
-#include "lanelet2_examples/internal/ExampleHelpers.h"
-
 #include <lanelet2_core/LaneletMap.h>
 #include <lanelet2_core/primitives/BasicRegulatoryElements.h>
 #include <lanelet2_core/primitives/Lanelet.h>
@@ -7,20 +5,20 @@
 #include <lanelet2_traffic_rules/TrafficRules.h>
 #include <lanelet2_traffic_rules/TrafficRulesFactory.h>
 
+#include "lanelet2_examples/internal/ExampleHelpers.h"
+
 // we want assert statements to work in release mode
 #undef NDEBUG
 
 void part1UsingTrafficRules();
 
-int main()
-{
+int main() {
   // this tutorial shows how to use traffic rule objects to interpret map data
   part1UsingTrafficRules();
   return 0;
 }
 
-void part1UsingTrafficRules()
-{
+void part1UsingTrafficRules() {
   using namespace lanelet;
   using namespace lanelet::units::literals;
 
@@ -28,26 +26,24 @@ void part1UsingTrafficRules()
   LineString3d leftLs{examples::getLineStringAtY(3)};
   LineString3d middleLs{examples::getLineStringAtY(2)};
   LineString3d rightLs{examples::getLineStringAtY(0)};
-  LineString3d nextLeftLs{
-    utils::getId(),
-    {middleLs.back(), Point3d(utils::getId(), middleLs.back().x() + 1., middleLs.back().y())}};
-  LineString3d nextRightLs{
-    utils::getId(),
-    {rightLs.back(), Point3d(utils::getId(), rightLs.back().x() + 1, rightLs.back().y())}};
+  LineString3d nextLeftLs{utils::getId(),
+                          {middleLs.back(), Point3d(utils::getId(), middleLs.back().x() + 1., middleLs.back().y())}};
+  LineString3d nextRightLs{utils::getId(),
+                           {rightLs.back(), Point3d(utils::getId(), rightLs.back().x() + 1, rightLs.back().y())}};
   Lanelet left{utils::getId(), leftLs, middleLs};
   Lanelet right{utils::getId(), middleLs, rightLs};
   Lanelet next{utils::getId(), nextLeftLs, nextRightLs};
 
-  // to get information where we can drive, we need a traffic rule object o do the interpretation
-  // for us. we use the traffic rules factory to get an traffic rules object that interprets the
-  // lanelets from the perspective of a german vehicle.
+  // to get information where we can drive, we need a traffic rule object o do the interpretation for us.
+  // we use the traffic rules factory to get an traffic rules object that interprets the lanelets from the perspective
+  // of a german vehicle.
   traffic_rules::TrafficRulesPtr trafficRules =
-    traffic_rules::TrafficRulesFactory::create(Locations::Germany, Participants::Vehicle);
+      traffic_rules::TrafficRulesFactory::create(Locations::Germany, Participants::Vehicle);
   traffic_rules::TrafficRulesPtr pedestrianRules =
-    traffic_rules::TrafficRulesFactory::create(Locations::Germany, Participants::Pedestrian);
+      traffic_rules::TrafficRulesFactory::create(Locations::Germany, Participants::Pedestrian);
 
-  // now we can ask the traffic rules specific things about the lanelet. For now, we have not added
-  // any tags, so we get a default interpretation of the lanelet:
+  // now we can ask the traffic rules specific things about the lanelet. For now, we have not added any tags, so we
+  // get a default interpretation of the lanelet:
   assert(trafficRules->canPass(right));      // lanelets are by default "road" lanelets
   assert(!pedestrianRules->canPass(right));  // and not passable for pedestrians.
   // by default, lanelets are one-directional, so inverted lanelets are also not passable
@@ -87,13 +83,12 @@ void part1UsingTrafficRules()
 
   // if we now add a speed limit regulatory element, the speed limit changes
   LineString3d sign = examples::getLineStringAtX(3);
-  SpeedLimit::Ptr speedLimit = SpeedLimit::make(
-    utils::getId(), {}, {{sign}, "de274-60"});  // id of a speed limit 60 sign in germany
+  SpeedLimit::Ptr speedLimit =
+      SpeedLimit::make(utils::getId(), {}, {{sign}, "de274-60"});  // id of a speed limit 60 sign in germany
   right.addRegulatoryElement(speedLimit);
   assert(trafficRules->speedLimit(right).speedLimit == 60_kmh);
 
-  // if the type of the lanelet is changed from road to walkway, it is no longer drivable for
-  // vehicles:
+  // if the type of the lanelet is changed from road to walkway, it is no longer drivable for vehicles:
   right.attributes()[AttributeName::Subtype] = AttributeValueString::Crosswalk;
   assert(!trafficRules->canPass(right));
 

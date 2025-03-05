@@ -1,7 +1,7 @@
-#include "lanelet2_routing/LaneletPath.h"
-
 #include <gtest/gtest.h>
 #include <lanelet2_core/geometry/Polygon.h>
+
+#include "lanelet2_routing/LaneletPath.h"
 
 using namespace lanelet;
 using namespace lanelet::routing;
@@ -21,11 +21,9 @@ using namespace lanelet::routing;
  *                            12      11
  */
 
-class LaneletOrAreaTest : public ::testing::Test
-{
-private:
-  void SetUp() override
-  {
+class LaneletOrAreaTest : public ::testing::Test {
+ private:
+  void SetUp() override {
     Id id(1000);
     p1 = Point3d(++id, 0, 0, 0);
     p2 = Point3d(++id, 1, 0, 0);
@@ -67,36 +65,29 @@ private:
     laneletPath = LaneletOrAreaPath({ConstLaneletOrArea(l1), ConstLaneletOrArea(l2)});
     bothPath = LaneletOrAreaPath({ConstLaneletOrArea(a2), ConstLaneletOrArea(l1)});
     invAreaPath = LaneletOrAreaPath({ConstLaneletOrArea(l1.invert()), ConstLaneletOrArea(a2)});
-    invLLPath =
-      LaneletOrAreaPath({ConstLaneletOrArea(l2.invert()), ConstLaneletOrArea(l1.invert())});
+    invLLPath = LaneletOrAreaPath({ConstLaneletOrArea(l2.invert()), ConstLaneletOrArea(l1.invert())});
     longPath = LaneletOrAreaPath(
-      {ConstLaneletOrArea(a1), ConstLaneletOrArea(a2), ConstLaneletOrArea(l1),
-       ConstLaneletOrArea(l2)});
-    longInvPath = LaneletOrAreaPath(
-      {ConstLaneletOrArea(l2.invert()), ConstLaneletOrArea(l1.invert()), ConstLaneletOrArea(a2),
-       ConstLaneletOrArea(a1)});
-    sidePath =
-      LaneletOrAreaPath({ConstLaneletOrArea(a1), ConstLaneletOrArea(l3), ConstLaneletOrArea(l4)});
+        {ConstLaneletOrArea(a1), ConstLaneletOrArea(a2), ConstLaneletOrArea(l1), ConstLaneletOrArea(l2)});
+    longInvPath = LaneletOrAreaPath({ConstLaneletOrArea(l2.invert()), ConstLaneletOrArea(l1.invert()),
+                                     ConstLaneletOrArea(a2), ConstLaneletOrArea(a1)});
+    sidePath = LaneletOrAreaPath({ConstLaneletOrArea(a1), ConstLaneletOrArea(l3), ConstLaneletOrArea(l4)});
     sideInvPath = LaneletOrAreaPath({ConstLaneletOrArea(l3), ConstLaneletOrArea(a1)});
-    cornerPath =
-      LaneletOrAreaPath({ConstLaneletOrArea(l1), ConstLaneletOrArea(l2), ConstLaneletOrArea(a51)});
-    cornerPathInv = LaneletOrAreaPath(
-      {ConstLaneletOrArea(a51), ConstLaneletOrArea(l2.invert()), ConstLaneletOrArea(l1.invert())});
+    cornerPath = LaneletOrAreaPath({ConstLaneletOrArea(l1), ConstLaneletOrArea(l2), ConstLaneletOrArea(a51)});
+    cornerPathInv =
+        LaneletOrAreaPath({ConstLaneletOrArea(a51), ConstLaneletOrArea(l2.invert()), ConstLaneletOrArea(l1.invert())});
   }
 
-public:
+ public:
   Point3d p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12;
   LineString3d ls1, ls2, ls3, ls4, ls5, ls6, ls7, ls8, ls9, ls10, ls11, ls12, ls13;
   Lanelet l1, l2, l3, l4;
   Area a1, a2, a51;
-  LaneletOrAreaPath areaPath, laneletPath, bothPath, invAreaPath, invLLPath, longPath, longInvPath,
-    sidePath, sideInvPath, cornerPath, cornerPathInv;
+  LaneletOrAreaPath areaPath, laneletPath, bothPath, invAreaPath, invLLPath, longPath, longInvPath, sidePath,
+      sideInvPath, cornerPath, cornerPathInv;
 };
-namespace
-{
-void checkIdentical(const BasicPolygon3d & lhs, const BasicPolygon3d & rhs)
-{
-  auto to2D = [](const BasicPolygon3d & p3d) {
+namespace {
+void checkIdentical(const BasicPolygon3d& lhs, const BasicPolygon3d& rhs) {
+  auto to2D = [](const BasicPolygon3d& p3d) {
     BasicPolygon2d p2d(p3d.size());
     for (size_t i = 0; i < p3d.size(); ++i) {
       p2d[i] = p3d.at(i).head<2>();
@@ -111,8 +102,7 @@ void checkIdentical(const BasicPolygon3d & lhs, const BasicPolygon3d & rhs)
 #endif
 }
 
-void checkEvenlySpaced(const BasicPolygon3d & poly, const double dist = 1.)
-{
+void checkEvenlySpaced(const BasicPolygon3d& poly, const double dist = 1.) {
   for (size_t i = 0; i + 1 < poly.size(); ++i) {
     EXPECT_DOUBLE_EQ(boost::geometry::distance(poly.at(i), poly.at(i + 1)), dist);
   }
@@ -121,8 +111,7 @@ void checkEvenlySpaced(const BasicPolygon3d & poly, const double dist = 1.)
 
 }  // namespace
 
-TEST_F(LaneletOrAreaTest, enclosingPolygonAreas)
-{  // NOLINT
+TEST_F(LaneletOrAreaTest, enclosingPolygonAreas) {  // NOLINT
   BasicPolygons2d intersect;
   BasicPolygon3d joined = getEnclosingPolygon3d(areaPath);
   BasicPolygon3d expected{p1, p6, p8, p3};
@@ -131,8 +120,7 @@ TEST_F(LaneletOrAreaTest, enclosingPolygonAreas)
   EXPECT_EQ(joined.size(), 6ul);
 }
 
-TEST_F(LaneletOrAreaTest, enclosingPolygonLanelets)
-{  // NOLINT
+TEST_F(LaneletOrAreaTest, enclosingPolygonLanelets) {  // NOLINT
   BasicPolygons2d intersect;
   BasicPolygon3d joined = getEnclosingPolygon3d(laneletPath);
   BasicPolygon3d expected{p3, p8, p10, p5};
@@ -141,8 +129,7 @@ TEST_F(LaneletOrAreaTest, enclosingPolygonLanelets)
   EXPECT_EQ(joined.size(), 6ul);
 }
 
-TEST_F(LaneletOrAreaTest, enclosingPolygonLaneletsInverted)
-{  // NOLINT
+TEST_F(LaneletOrAreaTest, enclosingPolygonLaneletsInverted) {  // NOLINT
   BasicPolygons2d intersect;
   BasicPolygon3d joined = getEnclosingPolygon3d(invLLPath);
   BasicPolygon3d expected{p3, p8, p10, p5};
@@ -151,8 +138,7 @@ TEST_F(LaneletOrAreaTest, enclosingPolygonLaneletsInverted)
   EXPECT_EQ(joined.size(), 6ul);
 }
 
-TEST_F(LaneletOrAreaTest, enclosingPolygonMixed)
-{  // NOLINT
+TEST_F(LaneletOrAreaTest, enclosingPolygonMixed) {  // NOLINT
   BasicPolygons2d intersect;
   BasicPolygon3d joined = getEnclosingPolygon3d(bothPath);
   BasicPolygon3d expected{p2, p7, p9, p4};
@@ -161,8 +147,7 @@ TEST_F(LaneletOrAreaTest, enclosingPolygonMixed)
   EXPECT_EQ(joined.size(), 6ul);
 }
 
-TEST_F(LaneletOrAreaTest, enclosingPolygonAreaInverted)
-{  // NOLINT
+TEST_F(LaneletOrAreaTest, enclosingPolygonAreaInverted) {  // NOLINT
   BasicPolygons2d intersect;
   BasicPolygon3d joined = getEnclosingPolygon3d(invAreaPath);
   BasicPolygon3d expected{p2, p7, p9, p4};
@@ -171,8 +156,7 @@ TEST_F(LaneletOrAreaTest, enclosingPolygonAreaInverted)
   EXPECT_EQ(joined.size(), 6ul);
 }
 
-TEST_F(LaneletOrAreaTest, enclosingPolygonLong)
-{  // NOLINT
+TEST_F(LaneletOrAreaTest, enclosingPolygonLong) {  // NOLINT
   BasicPolygons2d intersect;
   BasicPolygon3d joined = getEnclosingPolygon3d(longPath);
   BasicPolygon3d expected{p1, p6, p10, p5};
@@ -181,8 +165,7 @@ TEST_F(LaneletOrAreaTest, enclosingPolygonLong)
   EXPECT_EQ(joined.size(), 10ul);
 }
 
-TEST_F(LaneletOrAreaTest, enclosingPolygonLongInverted)
-{  // NOLINT
+TEST_F(LaneletOrAreaTest, enclosingPolygonLongInverted) {  // NOLINT
   BasicPolygons2d intersect;
   BasicPolygon3d joined = getEnclosingPolygon3d(longInvPath);
   BasicPolygon3d expected{p1, p6, p10, p5};
@@ -191,8 +174,7 @@ TEST_F(LaneletOrAreaTest, enclosingPolygonLongInverted)
   EXPECT_EQ(joined.size(), 10ul);
 }
 
-TEST_F(LaneletOrAreaTest, enclosingPolygonSideways)
-{  // NOLINT
+TEST_F(LaneletOrAreaTest, enclosingPolygonSideways) {  // NOLINT
   BasicPolygons2d intersect;
   BasicPolygon3d joined = getEnclosingPolygon3d(sidePath);
   BasicPolygon3d expected{p1, p6, p9, p4};
@@ -201,8 +183,7 @@ TEST_F(LaneletOrAreaTest, enclosingPolygonSideways)
   EXPECT_EQ(joined.size(), 8ul);
 }
 
-TEST_F(LaneletOrAreaTest, enclosingPolygonSidewaysInvertrd)
-{  // NOLINT
+TEST_F(LaneletOrAreaTest, enclosingPolygonSidewaysInvertrd) {  // NOLINT
   BasicPolygons2d intersect;
   BasicPolygon3d joined = getEnclosingPolygon3d(sideInvPath);
   BasicPolygon3d expected{p1, p6, p8, p3};
@@ -211,8 +192,7 @@ TEST_F(LaneletOrAreaTest, enclosingPolygonSidewaysInvertrd)
   EXPECT_EQ(joined.size(), 6ul);
 }
 
-TEST_F(LaneletOrAreaTest, enclosingPolygonCorner)
-{  // NOLINT
+TEST_F(LaneletOrAreaTest, enclosingPolygonCorner) {  // NOLINT
   BasicPolygons2d intersect;
   BasicPolygon3d joined = getEnclosingPolygon3d(cornerPath);
   BasicPolygon3d expected{p8, p10, p11, p12, p4, p3};
@@ -221,8 +201,7 @@ TEST_F(LaneletOrAreaTest, enclosingPolygonCorner)
   EXPECT_EQ(joined.size(), 8ul);
 }
 
-TEST_F(LaneletOrAreaTest, enclosingPolygonCornerInv)
-{  // NOLINT
+TEST_F(LaneletOrAreaTest, enclosingPolygonCornerInv) {  // NOLINT
   BasicPolygons2d intersect;
   BasicPolygon3d joined = getEnclosingPolygon3d(cornerPathInv);
   BasicPolygon3d expected{p8, p10, p11, p12, p4, p3};

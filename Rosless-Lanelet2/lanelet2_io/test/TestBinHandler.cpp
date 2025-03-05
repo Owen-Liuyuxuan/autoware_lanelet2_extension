@@ -1,24 +1,21 @@
+#include <boost/archive/binary_iarchive.hpp>
+#include <boost/archive/binary_oarchive.hpp>
+#include <cstdio>
+#include <fstream>
+
 #include "TestSetup.h"
 #include "gtest/gtest.h"
 #include "lanelet2_io/Io.h"
 #include "lanelet2_io/io_handlers/Serialize.h"
 
-#include <boost/archive/binary_iarchive.hpp>
-#include <boost/archive/binary_oarchive.hpp>
-
-#include <cstdio>
-#include <fstream>
-
 using namespace lanelet;
 
-struct MyStuff
-{
+struct MyStuff {
   int i{};
 };
 
 template <typename T>
-T writeAndLoad(const T & t)
-{
+T writeAndLoad(const T& t) {
   std::stringstream ss;
   boost::archive::binary_oarchive oa(ss);
   oa << t;
@@ -28,15 +25,13 @@ T writeAndLoad(const T & t)
   return tout;
 }
 
-TEST(Serialize, Attribute)
-{  // NOLINT
+TEST(Serialize, Attribute) {  // NOLINT
   lanelet::AttributeMap am{{"key", "value"}, {"key1", "value1"}};
   EXPECT_EQ(am, writeAndLoad(am));
 }
 
-class SerializeTest : public ::testing::Test
-{
-public:
+class SerializeTest : public ::testing::Test {
+ public:
   int id{0};
   lanelet::AttributeMap attr{{"key", "value"}};
   lanelet::Point3d p1{test_setup::setUpPoint(id)};
@@ -49,36 +44,30 @@ public:
   lanelet::Area ar{test_setup::setUpArea(id)};
 };
 
-TEST_F(SerializeTest, Point)
-{  // NOLINT
+TEST_F(SerializeTest, Point) {  // NOLINT
   auto pLoad = writeAndLoad(p1);
   EXPECT_EQ(*p1.constData(), *pLoad.constData());
 }
 
-TEST_F(SerializeTest, Regelem)
-{  // NOLINT
+TEST_F(SerializeTest, Regelem) {  // NOLINT
   auto rLoad = writeAndLoad(lanelet::RegulatoryElementPtr(regelem));
   EXPECT_EQ(*regelem->constData(), *rLoad->constData());
 }
 
-TEST_F(SerializeTest, Lanelet)
-{  // NOLINT
-  std::dynamic_pointer_cast<lanelet::GenericRegulatoryElement>(genericRegelem)
-    ->addParameter("lanelet", llt);
+TEST_F(SerializeTest, Lanelet) {  // NOLINT
+  std::dynamic_pointer_cast<lanelet::GenericRegulatoryElement>(genericRegelem)->addParameter("lanelet", llt);
   llt.addRegulatoryElement(genericRegelem);
   auto lltLoad = writeAndLoad(llt);
   EXPECT_EQ(llt.inverted(), lltLoad.inverted());
   EXPECT_EQ(*llt.constData(), *lltLoad.constData());
-  EXPECT_EQ(
-    lltLoad.regulatoryElementsAs<GenericRegulatoryElement>()
-      .front()
-      ->getParameters<lanelet::ConstLanelet>("lanelet")
-      .front(),
-    lltLoad);
+  EXPECT_EQ(lltLoad.regulatoryElementsAs<GenericRegulatoryElement>()
+                .front()
+                ->getParameters<lanelet::ConstLanelet>("lanelet")
+                .front(),
+            lltLoad);
 }
 
-TEST(OsmHandler, LaneletWithCenterline)
-{  // NOLINT
+TEST(OsmHandler, LaneletWithCenterline) {  // NOLINT
   auto num = 1;
   Lanelet llt = test_setup::setUpLanelet(num);
   LineString3d centerline = test_setup::setUpLineString(num).invert();
@@ -89,32 +78,26 @@ TEST(OsmHandler, LaneletWithCenterline)
   EXPECT_EQ(lltLoad.centerline().inverted(), centerline.inverted());
 }
 
-TEST_F(SerializeTest, Area)
-{  // NOLINT
-  std::dynamic_pointer_cast<lanelet::GenericRegulatoryElement>(genericRegelem)
-    ->addParameter("area", ar);
+TEST_F(SerializeTest, Area) {  // NOLINT
+  std::dynamic_pointer_cast<lanelet::GenericRegulatoryElement>(genericRegelem)->addParameter("area", ar);
   ar.addRegulatoryElement(genericRegelem);
   auto arLoad = writeAndLoad(ar);
   EXPECT_EQ(*ar.constData(), *arLoad.constData());
-  EXPECT_EQ(
-    arLoad.regulatoryElementsAs<GenericRegulatoryElement>()
-      .front()
-      ->getParameters<lanelet::ConstArea>("area")
-      .front(),
-    arLoad);
+  EXPECT_EQ(arLoad.regulatoryElementsAs<GenericRegulatoryElement>()
+                .front()
+                ->getParameters<lanelet::ConstArea>("area")
+                .front(),
+            arLoad);
 }
 
-TEST_F(SerializeTest, LaneletMap)
-{  // NOLINT
-  std::dynamic_pointer_cast<lanelet::GenericRegulatoryElement>(genericRegelem)
-    ->addParameter("lanelet", llt);
+TEST_F(SerializeTest, LaneletMap) {  // NOLINT
+  std::dynamic_pointer_cast<lanelet::GenericRegulatoryElement>(genericRegelem)->addParameter("lanelet", llt);
   auto map = lanelet::utils::createMap({llt});
   auto mapLoad = writeAndLoad(*map);
   EXPECT_EQ(*map, mapLoad);
 }
 
-TEST(BinHandler, extension)
-{  // NOLINT
+TEST(BinHandler, extension) {  // NOLINT
   lanelet::test_setup::Tempfile t("file.bin");
   auto map = std::make_shared<lanelet::LaneletMap>();
   lanelet::write(t.get().string(), *map);
@@ -122,8 +105,7 @@ TEST(BinHandler, extension)
   auto mapLoad = lanelet::load(t.get().string());
 }
 
-TEST(BinHandler, explicitIO)
-{  // NOLINT
+TEST(BinHandler, explicitIO) {  // NOLINT
   lanelet::test_setup::Tempfile t("file.bin");
   auto map = std::make_shared<lanelet::LaneletMap>();
   lanelet::write(t.get().string(), *map, "bin_handler");
@@ -131,8 +113,7 @@ TEST(BinHandler, explicitIO)
   auto mapLoad = lanelet::load(t.get().string(), "bin_handler");
 }
 
-TEST(BinHandler, fullMap)
-{
+TEST(BinHandler, fullMap) {
   Origin origin({49, 8.4, 0});
   std::string filenameIn = "../../lanelet2_maps/res/mapping_example.osm";
   auto map = lanelet::load(filenameIn, origin);

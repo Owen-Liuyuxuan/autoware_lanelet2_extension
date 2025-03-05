@@ -33,11 +33,11 @@ OSM data is by default defined in WGS84, thus you need to incorporate a time-dep
 
 #### Internal Data
 
-Lanelet2 loads and reprojects .osm maps to a UTM, but still leaves them in ETRF89, i.e. we use projection EPSG:25832.
+Lanelet2 loads and reprojects .osm maps to a UTM, but still leaves them in ETRF89, i.e. we use projection EPSG:25832.  
 
 #### GPS Data
 
-GPS data is in WGS84 and normally temporarily distorted by ionospheric distortions. So, either you compensate both the ionospheric distortions _and_ the continental drift using e.g. SAPOS or you still need to correct the time-dependent drift after compensating for the ionospheric distortions.
+GPS data is in WGS84 and normally temporarily distorted by ionospheric distortions. So, either you compensate both the ionospheric distortions *and* the continental drift using e.g. SAPOS or you still need to correct the time-dependent drift after compensating for the ionospheric distortions.
 
 Martin Lauer already implemented the time-dependent shift, but this you be either an (open) dependency of LLT2 or become part of it (Martin already agreed with it).
 
@@ -50,7 +50,7 @@ It is Mercator but with a customly selected reference point. Would have the adva
 
 #### WGS84 (GPS coordinates, lat/lon, ...)
 
-OSM **data** is stored in WGS84 (aka EPSG:4326) as are GPS positions by definition. It assumes the Earth is an ellipsoid (the corrected WGS84/EGM96; it's quite ok) and references the height w.r.t. this ellipsoid as _altitude_. However, as we assume that the map is ground-located, we'll refer to this as _elevation_ (as it's done in the [OSM](http://wiki.openstreetmap.org/wiki/Key:ele) [standard](http://wiki.openstreetmap.org/wiki/Altitude)).
+OSM **data** is stored in WGS84 (aka EPSG:4326) as are GPS positions by definition. It assumes the Earth is an ellipsoid (the corrected WGS84/EGM96; it's quite ok) and references the height w.r.t. this ellipsoid as *altitude*. However, as we assume that the map is ground-located, we'll refer to this as *elevation* (as it's done in the [OSM](http://wiki.openstreetmap.org/wiki/Key:ele) [standard](http://wiki.openstreetmap.org/wiki/Altitude)).
 
 #### UTM (east/north)
 
@@ -62,12 +62,11 @@ Due to that reason, we use UTM as projection for internal data representation in
 
 #### Web Mercator
 
-Google Maps, Bing Maps and OSM _Tiles_ are in Web Mercator. This is similar to WGS84, but uses a spherical assumptions. This is **not** supposed to be used in Lanelet2.
+Google Maps, Bing Maps and OSM *Tiles* are in Web Mercator. This is similar to WGS84, but uses a spherical assumptions. This is **not** supposed to be used in Lanelet2.
 
 ### Links
 
 #### Things to know
-
 [A guide to coordinate systems (in great britain)](https://www.ordnancesurvey.co.uk/docs/support/guide-coordinate-systems-great-britain.pdf)  
 [Transverse Mercator with an accuracy of a few nanometers](https://link.springer.com/article/10.1007%2Fs00190-011-0445-3) [arXiv Mirror](https://arxiv.org/pdf/1002.1417.pdf)  
 [Algorithms for geodesics](https://link.springer.com/article/10.1007%2Fs00190-012-0578-z) [arXiv Mirror](https://arxiv.org/pdf/1109.4448.pdf)  
@@ -76,9 +75,8 @@ Google Maps, Bing Maps and OSM _Tiles_ are in Web Mercator. This is similar to W
 [Vincenty's Formulae](https://en.wikipedia.org/wiki/Vincenty%27s_formulae) (Note: Karney's work and his solution to the inverse Geodesic problem (given two points, what's the distance?) obliterate Vincenty's method. Only the performance should be compared as Vincenty's method is already sufficiently accurate for our use cases.)
 
 #### Height-related stuff
-
 [Sind die Bezugssysteme WGS84 und ETRS89 wirklich gleich?](http://www.killetsoft.de/t_1009_d.htm)  
 [A tutorial on Datums](https://vdatum.noaa.gov/docs/datums.html)  
 [Elevation in OSM](http://wiki.openstreetmap.org/wiki/Key:ele)  
 [Altitude in OSM](http://wiki.openstreetmap.org/wiki/Altitude)  
-[Mean Sea Level, GPS, and the Geoid](http://www.esri.com/news/arcuser/0703/geoid1of3.html)
+[Mean Sea Level, GPS, and the Geoid](http://www.esri.com/news/arcuser/0703/geoid1of3.html)  

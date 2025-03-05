@@ -7,21 +7,18 @@
 // we want assert statements to work in release mode
 #undef NDEBUG
 
-namespace
-{
+namespace {
 std::string exampleMapPath = std::string(PKG_DIR) + "/../lanelet2_maps/res/mapping_example.osm";
 
 template <typename NumberT>
-void assertNear(NumberT number1, NumberT number2, NumberT maxDifference)
-{
+void assertNear(NumberT number1, NumberT number2, NumberT maxDifference) {
   assert(std::abs(number1 - number2) < maxDifference);
 }
 
 template <typename MatchVectorT>
-std::string toString(const MatchVectorT & matchVector)
-{
+std::string toString(const MatchVectorT& matchVector) {
   std::string out;
-  for (auto & match : matchVector) {
+  for (auto& match : matchVector) {
     out += std::to_string(match.lanelet.id());
     if (match.lanelet.inverted()) {
       out += "inv";
@@ -32,24 +29,21 @@ std::string toString(const MatchVectorT & matchVector)
 }
 
 using namespace lanelet;
-BasicPolygon2d absoluteHull(const BasicPolygon2d & relativeHull, const matching::Pose2d & pose)
-{
+BasicPolygon2d absoluteHull(const BasicPolygon2d& relativeHull, const matching::Pose2d& pose) {
   BasicPolygon2d hullPoints;
   hullPoints.reserve(relativeHull.size());
-  for (const auto & hullPt : relativeHull) {
+  for (const auto& hullPt : relativeHull) {
     hullPoints.push_back(pose * hullPt);
   }
   return hullPoints;
 }
 
-struct MapAndObject
-{
+struct MapAndObject {
   LaneletMapPtr map;
   matching::ObjectWithCovariance2d obj;
 };
 
-MapAndObject getSampleMapAndObject()
-{
+MapAndObject getSampleMapAndObject() {
   // load the map
   projection::UtmProjector projector{Origin({49, 8.4})};
   LaneletMapPtr map = load(exampleMapPath, projector);
@@ -59,9 +53,8 @@ MapAndObject getSampleMapAndObject()
   obj.pose.translation() = map->pointLayer.get(41656).basicPoint2d();
   obj.pose.linear() = Eigen::Rotation2D<double>(150. / 180. * M_PI).matrix();
   obj.absoluteHull = absoluteHull(
-    matching::Hull2d{
-      BasicPoint2d{-1, -0.9}, BasicPoint2d{2, -0.9}, BasicPoint2d{2, 0.9}, BasicPoint2d{1, 0.9}},
-    obj.pose);
+      matching::Hull2d{BasicPoint2d{-1, -0.9}, BasicPoint2d{2, -0.9}, BasicPoint2d{2, 0.9}, BasicPoint2d{1, 0.9}},
+      obj.pose);
   obj.positionCovariance = matching::PositionCovariance2d::Identity() * 2.;
   obj.vonMisesKappa = 1. / (10. / 180. * M_PI);  // covariance of 10 degrees
 
@@ -74,8 +67,7 @@ void part2deterministicMatching();
 void part3probabilisticMatching();
 void part4matchingUtils();
 
-int main()
-{
+int main() {
   // this tutorial shows you how to use the matching module.
   part1testSetup();
   part2deterministicMatching();
@@ -84,8 +76,7 @@ int main()
   return 0;
 }
 
-void part1testSetup()
-{
+void part1testSetup() {
   using namespace lanelet;
   MapAndObject mao = getSampleMapAndObject();
   LaneletMapPtr map = mao.map;
@@ -93,8 +84,7 @@ void part1testSetup()
   assert(map->laneletLayer.exists(42440));
 }
 
-void part2deterministicMatching()
-{
+void part2deterministicMatching() {
   using namespace lanelet;
 
   MapAndObject mao = getSampleMapAndObject();
@@ -118,13 +108,12 @@ void part2deterministicMatching()
 
   // filter non-rule-compliant matches by providing traffic rules
   traffic_rules::TrafficRulesPtr trafficRulesPtr =
-    traffic_rules::TrafficRulesFactory::create(Locations::Germany, Participants::Vehicle);
+      traffic_rules::TrafficRulesFactory::create(Locations::Germany, Participants::Vehicle);
   auto compliantMatches = matching::removeNonRuleCompliantMatches(matches, trafficRulesPtr);
   assert(8ul == compliantMatches.size());  // see part3 for details on the compliant matches
 }
 
-void part3probabilisticMatching()
-{
+void part3probabilisticMatching() {
   using namespace lanelet;
 
   MapAndObject mao = getSampleMapAndObject();
@@ -147,21 +136,20 @@ void part3probabilisticMatching()
   assert(14ul == matches.size());
 
   assert(14ul == matches.size());
-  assert(
-    "45334 45356inv 45358inv 45328inv 45332 45344 45330 45344inv 45330inv 45332inv 45328 45356 "
-    "45358 45334inv " == toString(matches));
+  assert("45334 45356inv 45358inv 45328inv 45332 45344 45330 45344inv 45330inv 45332inv 45328 45356 45358 45334inv " ==
+         toString(matches));
 
   // filter non-rule-compliant matches by providing traffic rules
   traffic_rules::TrafficRulesPtr trafficRulesPtr =
-    traffic_rules::TrafficRulesFactory::create(Locations::Germany, Participants::Vehicle);
+      traffic_rules::TrafficRulesFactory::create(Locations::Germany, Participants::Vehicle);
   auto compliantMatches = matching::removeNonRuleCompliantMatches(matches, trafficRulesPtr);
-  assert(8ul == compliantMatches.size());  // see list below: should exclude zebra crossing
-                                           // (pedestrian only) and inverted one way lanelets
+  assert(8ul ==
+         compliantMatches
+             .size());  // see list below: should exclude zebra crossing (pedestrian only) and inverted one way lanelets
   assert("45334 45356inv 45358inv 45332 45330 45328 45356 45358 " == toString(compliantMatches));
 }
 
-void part4matchingUtils()
-{
+void part4matchingUtils() {
   using namespace lanelet;
   using namespace lanelet::matching;
 

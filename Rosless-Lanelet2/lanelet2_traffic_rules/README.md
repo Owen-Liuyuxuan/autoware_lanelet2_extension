@@ -24,8 +24,8 @@ After registering this class using `RegisterTrafficRules`, Lanelet2 is able to c
 
 ## Hierarchical Structure of Participants
 
-Some classes of participants, especially vehicles, follow a hierarchical structure. A traffic rule class that is registered for an upper level of this class is expected to handle all specializations for this class. For example if a `TrafficRules` implementation is registered for _vehicle_, it can also be instanciated for _vehicle:car_, but not vice versa.
+Some classes of participants, especially vehicles, follow a hierarchical structure. A traffic rule class that is registered for an upper level of this class is expected to handle all specializations for this class. For example if a `TrafficRules` implementation is registered for *vehicle*, it can also be instanciated for *vehicle:car*, but not vice versa.
 
-When lanelets/areas have tags for specialized participants, e.g. have "participant:vehicle:car=no", the `TrafficRule` class must handle this appropriately. If these tags are too specialized for an instance, the result should be as conservative as possible. This means that if a `TrafficRule` instance for _vehicle_ finds a `participants:vehicle:car=no` and `participants:vehicle:bus=yes`, the lanelet is not passable.
+When lanelets/areas have tags for specialized participants, e.g. have "participant:vehicle:car=no", the `TrafficRule` class must handle this appropriately. If these tags are too specialized for an instance, the result should be as conservative as possible. This means that if a `TrafficRule` instance for *vehicle* finds a `participants:vehicle:car=no` and `participants:vehicle:bus=yes`, the lanelet is not passable.
 
 However if it was instanciated for `vehicle:bus` instead of just `vehicle` the lanelet would be reported as passable.

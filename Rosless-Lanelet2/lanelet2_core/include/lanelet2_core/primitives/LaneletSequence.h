@@ -1,12 +1,11 @@
 #pragma once
+#include <utility>
+
 #include "lanelet2_core/primitives/CompoundLineString.h"
 #include "lanelet2_core/primitives/CompoundPolygon.h"
 #include "lanelet2_core/primitives/Lanelet.h"
 
-#include <utility>
-
-namespace lanelet
-{
+namespace lanelet {
 
 /**
  * @brief Common data management class for LaneletSequences
@@ -20,25 +19,24 @@ namespace lanelet
  * Because calculating a polygon and a centerline is expensive, the results are
  * cached by this object.
  */
-class LaneletSequenceData : public boost::noncopyable
-{
-public:
+class LaneletSequenceData : public boost::noncopyable {
+ public:
   using iterator =  // NOLINT
-    internal::ReverseAndForwardIterator<ConstLanelets::const_iterator>;
+      internal::ReverseAndForwardIterator<ConstLanelets::const_iterator>;
   /**
    * @brief Constructs a new, valid LaneletData object
    * @see ConstLanelet::ConstLanelet
    */
   explicit LaneletSequenceData(ConstLanelets lanelets);
 
-  const CompoundLineString3d & leftBound() const { return leftBound3d(); }
-  const CompoundLineString3d & leftBound3d() const { return leftBound_; }
+  const CompoundLineString3d& leftBound() const { return leftBound3d(); }
+  const CompoundLineString3d& leftBound3d() const { return leftBound_; }
   CompoundLineString2d leftBound2d() const { return utils::to2D(leftBound_); }
 
-  const CompoundLineString3d & rightBound() const { return rightBound3d(); }
-  const CompoundLineString3d & rightBound3d() const { return rightBound_; }
+  const CompoundLineString3d& rightBound() const { return rightBound3d(); }
+  const CompoundLineString3d& rightBound3d() const { return rightBound_; }
   CompoundLineString2d rightBound2d() const { return utils::to2D(rightBound3d()); }
-  const ConstLanelets & lanelets() const { return lanelets_; }
+  const ConstLanelets& lanelets() const { return lanelets_; }
 
   /**
    * @brief computes the centerline. Result is cached
@@ -54,17 +52,15 @@ public:
    */
   CompoundPolygon3d polygon() const;
 
-  iterator begin(bool inverted) const noexcept
-  {
+  iterator begin(bool inverted) const noexcept {
     return inverted ? iterator(lanelets_.rbegin()) : iterator(lanelets_.begin());
   }
 
-  iterator end(bool inverted) const noexcept
-  {
+  iterator end(bool inverted) const noexcept {
     return inverted ? iterator(lanelets_.rend()) : iterator(lanelets_.end());
   }
 
-private:
+ private:
   const ConstLanelets lanelets_;  // NOLINT
   //!< Cached data
   const CompoundLineString3d leftBound_;                      // NOLINT
@@ -86,9 +82,8 @@ private:
  *
  * If
  */
-class LaneletSequence
-{
-public:
+class LaneletSequence {
+ public:
   using DataType = LaneletSequenceData;
   using TwoDType = void;
   using ThreeDType = void;
@@ -103,23 +98,16 @@ public:
    * of the linestrings.
    */
   LaneletSequence(ConstLanelets ls = ConstLanelets())  // NOLINT
-  : data_{std::make_shared<LaneletSequenceData>(std::move(ls))}
-  {
-  }
+      : data_{std::make_shared<LaneletSequenceData>(std::move(ls))} {}
 
   /**
    * @brief Create a compound lanelet from other compound lanelets
    * @param ls vector of compound lanelets
    */
-  explicit LaneletSequence(const LaneletSequences & ls)
-  : LaneletSequence(utils::concatenate(ls, [](const auto & e) { return e.lanelets(); }))
-  {
-  }
+  explicit LaneletSequence(const LaneletSequences& ls)
+      : LaneletSequence(utils::concatenate(ls, [](const auto& e) { return e.lanelets(); })) {}
 
-  LaneletSequence(LaneletSequenceDataConstPtr data, bool inverted)
-  : data_{std::move(data)}, inverted_{inverted}
-  {
-  }
+  LaneletSequence(LaneletSequenceDataConstPtr data, bool inverted) : data_{std::move(data)}, inverted_{inverted} {}
 
   /**
    * @brief returns out if this is an inverted lanelets.
@@ -149,19 +137,16 @@ public:
   CompoundLineString3d leftBound() const { return leftBound3d(); }
   //! get the left bound in 2d. To be used over leftBound where geometric calculations are required.
   CompoundLineString2d leftBound2d() const { return utils::to2D(leftBound3d()); }
-  CompoundLineString3d leftBound3d() const
-  {
+  CompoundLineString3d leftBound3d() const {
     return inverted() ? constData()->rightBound().invert() : constData()->leftBound();
   }
 
   //! get the combined right bounds of all lanelets
   CompoundLineString3d rightBound() const { return rightBound3d(); }
-  //! get the right bound in 2d. To be used over rightBound where geometric calculations are
-  //! required.
+  //! get the right bound in 2d. To be used over rightBound where geometric calculations are required.
   CompoundLineString2d rightBound2d() const { return utils::to2D(rightBound3d()); }
   //! get the combined right bounds of all lanelets
-  CompoundLineString3d rightBound3d() const
-  {
+  CompoundLineString3d rightBound3d() const {
     return inverted() ? constData()->leftBound().invert() : constData()->rightBound();
   }
 
@@ -173,10 +158,9 @@ public:
    * @return list of pointers to regulatory elements in the LaneletSequence
    */
   template <typename RegElemT>
-  std::vector<std::shared_ptr<const RegElemT>> regulatoryElementsAs() const
-  {
-    return utils::concatenate(
-      lanelets(), [](const auto & elem) { return elem.template regulatoryElementsAs<RegElemT>(); });
+  std::vector<std::shared_ptr<const RegElemT>> regulatoryElementsAs() const {
+    return utils::concatenate(lanelets(),
+                              [](const auto& elem) { return elem.template regulatoryElementsAs<RegElemT>(); });
   }
 
   /**
@@ -194,8 +178,7 @@ public:
    * middle between the first left and right points.
    */
   CompoundLineString3d centerline() const { return centerline3d(); }
-  CompoundLineString3d centerline3d() const
-  {
+  CompoundLineString3d centerline3d() const {
     return inverted() ? constData()->centerline().invert() : constData()->centerline();
   }
   CompoundLineString2d centerline2d() const { return utils::to2D(centerline3d()); }
@@ -220,10 +203,7 @@ public:
    * @brief returns the lanelets that are part of this object
    * @return vector of lanelets
    */
-  ConstLanelets lanelets() const
-  {
-    return inverted() ? utils::invert(data_->lanelets()) : data_->lanelets();
-  }
+  ConstLanelets lanelets() const { return inverted() ? utils::invert(data_->lanelets()) : data_->lanelets(); }
 
   //! Returns iterator to the first lanelet (or to the last, if inverted)
   iterator begin() const noexcept { return data_->begin(inverted()); }
@@ -232,8 +212,7 @@ public:
   iterator end() const noexcept { return data_->end(inverted()); }
 
   //! Access an individual lanelet
-  const ConstLanelet & operator[](size_t idx) const
-  {
+  const ConstLanelet& operator[](size_t idx) const {
     assert(idx < data_->lanelets().size());
     return *std::next(begin(), idx);
   }
@@ -242,9 +221,8 @@ public:
    * @brief returns the ids of all lanelets in order
    * @return list of ids
    */
-  Ids ids() const
-  {
-    return utils::transform(lanelets(), [](const auto & ls) { return ls.id(); });
+  Ids ids() const {
+    return utils::transform(lanelets(), [](const auto& ls) { return ls.id(); });
   }
 
   /**
@@ -259,13 +237,12 @@ public:
    */
   void resetCache() { data_ = std::make_shared<LaneletSequenceData>(data_->lanelets()); }
 
-private:
+ private:
   std::shared_ptr<const LaneletSequenceData> data_;  //!< internal data
-  bool inverted_{false};  //!< Flag that indicates this lanelet is inverted
+  bool inverted_{false};                             //!< Flag that indicates this lanelet is inverted
 };
 
-namespace utils
-{
+namespace utils {
 /**
  * @brief returns true if element of a  primitive has a matching Id
  * @param ll the element holding other primitives
@@ -276,23 +253,15 @@ namespace utils
  * Works for linestrings and polylines.
  * A similar implementation exists for regulatory elements and lanelets.
  */
-inline bool has(const LaneletSequence & ll, Id id)
-{
-  return has(ll.leftBound(), id) || has(ll.rightBound(), id);
-}
+inline bool has(const LaneletSequence& ll, Id id) { return has(ll.leftBound(), id) || has(ll.rightBound(), id); }
 }  // namespace utils
 
-inline bool operator==(const LaneletSequence & lhs, const LaneletSequence & rhs)
-{
+inline bool operator==(const LaneletSequence& lhs, const LaneletSequence& rhs) {
   return lhs.lanelets() == rhs.lanelets();
 }
-inline bool operator!=(const LaneletSequence & lhs, const LaneletSequence & rhs)
-{
-  return !(rhs == lhs);
-}
+inline bool operator!=(const LaneletSequence& lhs, const LaneletSequence& rhs) { return !(rhs == lhs); }
 
-inline std::ostream & operator<<(std::ostream & stream, const LaneletSequence & obj)
-{
+inline std::ostream& operator<<(std::ostream& stream, const LaneletSequence& obj) {
   auto ids = obj.ids();
   stream << "[";
   if (!ids.empty()) {

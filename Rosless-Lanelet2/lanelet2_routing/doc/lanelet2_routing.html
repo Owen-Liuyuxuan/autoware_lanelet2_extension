@@ -11,7 +11,7 @@
         font-family: 'Yanone Kaffeesatz';
         font-weight: normal;
       }
-
+                  
       .inverse {
         background: #272822;
         color: #777872;
@@ -25,7 +25,7 @@
         background: #000000;
         color: #FFFFFF;
       }
-
+      
       /* Two-column layout */
       .left-column {
         color: #777;
@@ -41,7 +41,7 @@
         float: right;
         padding-top: 1em;
       }
-
+      
       .pull-left {
         float: left;
         width: 47%;
@@ -50,7 +50,7 @@
         float: right;
         width: 47%;
       }
-
+      
       .pull-strong-left {
         float: left;
         width: 72%;
@@ -102,7 +102,7 @@ layout: false
 * Shortest paths & Routes
 
 ### 6. Routes
-
+ 
 
 ---
 
@@ -133,7 +133,7 @@ layout: false
 **Traffic Rules**
 * Determines which lanelets are passable
 * *Influences the possible paths*
-
+    
 **Lanelet Map:**
 * Map with Lanelets,  Regulatory Elements, ...
 
@@ -195,9 +195,9 @@ LaneletMapPtr map = std::move(uniqueMap);
 ```cpp
 TrafficRules::Configuration vehicleConf;
 TrafficRulesPtr trafficRules{
-    TrafficRulesFactory::instance().create(Locations::Germany,
+    TrafficRulesFactory::instance().create(Locations::Germany, 
                             Participants::Vehicle, vehicleConf)};
-```
+```                            
 #### Routing cost calculation module:
 ```cpp
 constexpr double LaneChangeCost{2.};
@@ -267,7 +267,7 @@ using ConstLaneletRelation = std::pair<ConstLanelet, RelationType>;
 # 5. Query examples - Shortest Paths and Routes
 #### Shortest Path
 ```cpp
-ConstLanelets shortestPath = graph->shortestPath(*fromLanelet,
+ConstLanelets shortestPath = graph->shortestPath(*fromLanelet, 
                                     *toLanelet, routingCostId);
 ```
 * `shortestPath` will be empty if there's no route.
@@ -346,3 +346,5 @@ ConstLanelets remainingLane = route->remainingLane(ll);
     </script>
   </body>
 </html>
+
+

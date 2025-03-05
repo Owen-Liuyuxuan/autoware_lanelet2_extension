@@ -1,20 +1,17 @@
-#include "lanelet2_validation/BasicValidator.h"
-
 #include <lanelet2_core/LaneletMap.h>
 
-namespace lanelet
-{
-namespace validation
-{
+#include "lanelet2_validation/BasicValidator.h"
 
-//! This check looks for tags that are not part of the lanelet2 specification. This may be very
-//! strict, since other tags are not strictly forbidden, but might make sense in some cases.
-class UnknownTags : public MapValidator
-{
-public:
-  constexpr static const char * name() { return "mapping.unknown_tags"; }
+namespace lanelet {
+namespace validation {
 
-  Issues operator()(const LaneletMap & map) override;
+//! This check looks for tags that are not part of the lanelet2 specification. This may be very strict, since other tags
+//! are not strictly forbidden, but might make sense in some cases.
+class UnknownTags : public MapValidator {
+ public:
+  constexpr static const char* name() { return "mapping.unknown_tags"; }
+
+  Issues operator()(const LaneletMap& map) override;
 };
 
 }  // namespace validation

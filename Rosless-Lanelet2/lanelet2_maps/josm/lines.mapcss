@@ -190,11 +190,11 @@ way[type=trajectory]
 
 /*              Areas
 ------------------------------------------------------ */
-area[subtype=parking]
+area[subtype=parking] 
 {
     fill-color: blue;
 }
-area[subtype=exit]
+area[subtype=exit] 
 {
     fill-color: yellow;
 }

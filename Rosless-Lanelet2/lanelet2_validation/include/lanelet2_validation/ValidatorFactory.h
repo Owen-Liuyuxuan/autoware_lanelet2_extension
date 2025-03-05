@@ -1,15 +1,13 @@
 #pragma once
-#include "lanelet2_validation/BasicValidator.h"
-
 #include <lanelet2_core/utility/Utilities.h>
 
 #include <functional>
 #include <regex>
 
-namespace lanelet
-{
-namespace validation
-{
+#include "lanelet2_validation/BasicValidator.h"
+
+namespace lanelet {
+namespace validation {
 
 using Regexes = std::vector<std::regex>;
 
@@ -19,22 +17,21 @@ using ValidatorWithName = std::pair<std::string, std::unique_ptr<ValidatorT>>;
 template <typename ValidatorT>
 using ValidatorsWithName = std::vector<ValidatorWithName<ValidatorT>>;
 
-class ValidatorFactory
-{
-public:
+class ValidatorFactory {
+ public:
   template <typename ValidatorT>
-  using CreationFcn = std::function<ValidatorT *()>;
-  static ValidatorFactory & instance();
+  using CreationFcn = std::function<ValidatorT*()>;
+  static ValidatorFactory& instance();
 
-  ValidatorsWithName<MapValidator> createMapValidators(const Regexes & regexes);
-  ValidatorsWithName<TrafficRuleValidator> createTrafficRuleValidators(const Regexes & regexes);
-  ValidatorsWithName<RoutingGraphValidator> createRoutingGraphValidators(const Regexes & regexes);
+  ValidatorsWithName<MapValidator> createMapValidators(const Regexes& regexes);
+  ValidatorsWithName<TrafficRuleValidator> createTrafficRuleValidators(const Regexes& regexes);
+  ValidatorsWithName<RoutingGraphValidator> createRoutingGraphValidators(const Regexes& regexes);
 
   /**
    * @brief returns all available parsers as vector
    * @return vector of parser names that match the regex, or all if empty
    */
-  std::vector<std::string> availableValidators(const Regexes & regexes = {});
+  std::vector<std::string> availableValidators(const Regexes& regexes = {});
 
   template <typename ValidatorT>
   friend class RegisterMapValidator;
@@ -45,12 +42,10 @@ public:
   template <typename ValidatorT>
   friend class RegisterRoutingGraphValidator;
 
-private:
-  void registerMapValidator(const std::string & name, const CreationFcn<MapValidator> & creator);
-  void registerTrafficRuleValidator(
-    const std::string & name, const CreationFcn<TrafficRuleValidator> & creator);
-  void registerRoutingGraphValidator(
-    const std::string & name, const CreationFcn<RoutingGraphValidator> & creator);
+ private:
+  void registerMapValidator(const std::string& name, const CreationFcn<MapValidator>& creator);
+  void registerTrafficRuleValidator(const std::string& name, const CreationFcn<TrafficRuleValidator>& creator);
+  void registerRoutingGraphValidator(const std::string& name, const CreationFcn<RoutingGraphValidator>& creator);
 
   ValidatorFactory() = default;
   std::map<std::string, CreationFcn<MapValidator>> mapValidatorRegistry_;
@@ -64,11 +59,9 @@ private:
  *   static RegisterWriter<Mywriter> register;
  */
 template <class T>
-class RegisterMapValidator
-{
-public:
-  RegisterMapValidator()
-  {
+class RegisterMapValidator {
+ public:
+  RegisterMapValidator() {
     static_assert(!utils::strequal(T::name(), ""), "You did not overload the name() function!");
     ValidatorFactory::instance().registerMapValidator(T::name(), []() { return new T(); });
   }
@@ -76,11 +69,9 @@ public:
 
 //! Registration object for traffic rule validators
 template <class T>
-class RegisterTrafficRuleValidator
-{
-public:
-  RegisterTrafficRuleValidator()
-  {
+class RegisterTrafficRuleValidator {
+ public:
+  RegisterTrafficRuleValidator() {
     static_assert(!utils::strequal(T::name(), ""), "You did not overload the name() function!");
     ValidatorFactory::instance().registerTrafficRuleValidator(T::name(), []() { return new T(); });
   }
@@ -88,11 +79,9 @@ public:
 
 //! Registration object for routing graph validators
 template <class T>
-class RegisterRoutingGraphValidator
-{
-public:
-  RegisterRoutingGraphValidator()
-  {
+class RegisterRoutingGraphValidator {
+ public:
+  RegisterRoutingGraphValidator() {
     static_assert(!utils::strequal(T::name(), ""), "You did not overload the name() function!");
     ValidatorFactory::instance().registerRoutingGraphValidator(T::name(), []() { return new T(); });
   }

@@ -95,7 +95,7 @@ add_library(_${PROJECT_NAME}_boost_python_utility SHARED
   src/utility.cpp
 )
 target_link_libraries(_${PROJECT_NAME}_boost_python_utility
-  ${BoostPython_LIBRARIES}
+  ${Boost_LIBRARIES}
   Eigen3::Eigen
   Lanelet2::core
   Lanelet2::io
@@ -118,7 +118,7 @@ add_library(_${PROJECT_NAME}_boost_python_projection SHARED
   src/projection.cpp
 )
 target_link_libraries(_${PROJECT_NAME}_boost_python_projection
-  ${BoostPython_LIBRARIES}
+  ${Boost_LIBRARIES}
   Eigen3::Eigen
   Lanelet2::core
   Lanelet2::io
@@ -138,7 +138,7 @@ add_library(_${PROJECT_NAME}_boost_python_regulatory_elements SHARED
   src/regulatory_elements.cpp
 )
 target_link_libraries(_${PROJECT_NAME}_boost_python_regulatory_elements
-  ${BoostPython_LIBRARIES}
+  ${Boost_LIBRARIES}
   Eigen3::Eigen
   Lanelet2::core
   Lanelet2::io

@@ -1,9 +1,8 @@
-#include "lanelet2_projection/Mercator.h"
-
 #include <gtest/gtest.h>
 
-TEST(Mercator, origin)
-{  // NOLINT
+#include "lanelet2_projection/Mercator.h"
+
+TEST(Mercator, origin) {  // NOLINT
   lanelet::projection::Mercator mercatorProjection(lanelet::Origin{{45, 45, 0}});
   auto pLocal = mercatorProjection.forward({45, 45, 0});
   EXPECT_DOUBLE_EQ(pLocal.x(), 0.);
@@ -11,8 +10,7 @@ TEST(Mercator, origin)
   EXPECT_DOUBLE_EQ(pLocal.z(), 0.);
 }
 
-TEST(Mercator, roundTrip)
-{  // NOLINT
+TEST(Mercator, roundTrip) {  // NOLINT
   lanelet::projection::Mercator mercatorProjection;
   lanelet::GPSPoint pGps{49.01439, 8.41722, 2};
   auto pLocal = mercatorProjection.forward(pGps);

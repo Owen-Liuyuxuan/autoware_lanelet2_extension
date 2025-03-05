@@ -30,38 +30,32 @@
 
 #pragma once
 
-#include "Exceptions.h"
-#include "Types.h"
-
 #include <lanelet2_core/LaneletMap.h>
 #include <lanelet2_core/geometry/LaneletMap.h>
 #include <lanelet2_core/geometry/Polygon.h>
 
-namespace lanelet
-{
-namespace matching
-{
-namespace utils
-{
+#include "Exceptions.h"
+#include "Types.h"
+
+namespace lanelet {
+namespace matching {
+namespace utils {
 
 /**
  * @brief Find all primitives as close as or closer than maxDist to an object
  */
 template <typename LayerT>
-auto findWithin(LayerT & map, const Object2d & obj, double maxDist)
-  -> std::vector<std::pair<double, traits::LayerPrimitiveType<LayerT>>>
-{
+auto findWithin(LayerT& map, const Object2d& obj, double maxDist)
+    -> std::vector<std::pair<double, traits::LayerPrimitiveType<LayerT>>> {
   if (obj.absoluteHull.empty()) {
-    return lanelet::geometry::findWithin2d(
-      map, lanelet::BasicPoint2d{obj.pose.translation()}, maxDist);
+    return lanelet::geometry::findWithin2d(map, lanelet::BasicPoint2d{obj.pose.translation()}, maxDist);
   }
   return lanelet::geometry::findWithin2d(map, lanelet::BasicPolygon2d{obj.absoluteHull}, maxDist);
 }
 
 /**
  * @brief Compute squared mahalanobis distance based on pose and covariance, hull is not used
- * @throws MatchingError if the orientationCovarianceRadians or the determinant of the position
- * covariance is zero
+ * @throws MatchingError if the orientationCovarianceRadians or the determinant of the position covariance is zero
  *
  * see D. Petrich, T. Dang, D. Kasper, G. Breuel and C. Stiller,
  * "Map-based long term motion prediction for vehicles in traffic environments,"
@@ -71,7 +65,7 @@ auto findWithin(LayerT & map, const Object2d & obj, double maxDist)
  *
  * uses approximation orientationCovariance = 1./obj.vonMisesKappa
  */
-double getMahalanobisDistSq(const ConstLanelet & lanelet, const ObjectWithCovariance2d & obj);
+double getMahalanobisDistSq(const ConstLanelet& lanelet, const ObjectWithCovariance2d& obj);
 
 }  // namespace utils
 }  // namespace matching

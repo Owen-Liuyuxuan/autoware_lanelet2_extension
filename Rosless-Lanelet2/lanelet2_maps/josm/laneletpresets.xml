@@ -38,7 +38,7 @@
             <space />
             <check key="one_way" text="One way" default="off"/>
             <check key="bicycle" text="Bicycles allowed" default="on"/>
-
+            
             <roles>
                 <role key="left" text="left border" requisite="required" type="way" count="1"/>
                 <role key="right" text="right border" requisite="required" type="way"  count="1"/>
@@ -51,7 +51,7 @@
             <key key="participant:bicycle" value="no"/>
             <key key="participant:vehicle" value="no"/>
             <key key="participant:train" value="yes"/>
-            <check key="one_way" text="One way" default="on"/>
+            <check key="one_way" text="One way" default="on"/>            
             <roles>
                 <role key="left" text="left border" requisite="required" type="way" count="1" />
                 <role key="right" text="right border" requisite="required" type="way" count="1" />
@@ -63,7 +63,7 @@
             <text key="region" text="Region" default="de" use_last_as_default="true"/>
             <text key="name" text="Road name" default="" use_last_as_default="true"/>
             <combo key="location" text="Location" values="urban,nonurban,private" default="urban" use_last_as_default="true" />
-            <space />
+            <space />       
             <roles>
                 <role key="left" text="left border" requisite="required" type="way" count="1" />
                 <role key="right" text="right border" requisite="required" type="way" count="1" />
@@ -76,7 +76,7 @@
             <text key="region" text="Region" default="de" use_last_as_default="true"/>
             <text key="name" text="Road name" default="" use_last_as_default="true"/>
             <combo key="location" text="Location" values="urban,nonurban,private" default="urban" use_last_as_default="true" />
-            <space />
+            <space />       
             <roles>
                 <role key="left" text="left border" requisite="required" type="way" count="1" />
                 <role key="right" text="right border" requisite="required" type="way" count="1" />
@@ -84,40 +84,40 @@
             </roles>
         </item>
     </group>
-
+    
     <group name="Areas">
         <item name="Vegetation" icon="presets/leisure/garden.svg" type="relation" preset_name_label="true">
             <key key="type" value="multipolygon"/>
             <key key="subtype" value="vegetation"/>
             <text key="region" text="Region" default="de" use_last_as_default="true"/>
             <text key="name" text="Area name" default="" use_last_as_default="true"/>
-
+            
             <roles>
                 <role key="outer" text="left border" requisite="required" type="way" />
                 <role key="inner" text="right border" requisite="optional" type="way" />
-            </roles>
+            </roles> 
         </item>
         <item name="Pedestrian area" icon="presets/transport/way/dedicated_footway.svg" type="relation" preset_name_label="true">
             <key key="type" value="multipolygon"/>
             <key key="subtype" value="walkway"/>
             <text key="region" text="Region" default="de" use_last_as_default="true"/>
             <text key="name" text="Area name" default="" use_last_as_default="true"/>
-
+            
             <roles>
                 <role key="outer" text="left border" requisite="required" type="way" />
                 <role key="inner" text="right border" requisite="optional" type="way" />
-            </roles>
+            </roles> 
         </item>
         <item name="Parking" icon="presets/vehicle/parking/parking.svg" type="relation" preset_name_label="true">
             <key key="type" value="multipolygon"/>
             <key key="subtype" value="parking"/>
             <text key="region" text="Region" default="de" use_last_as_default="true"/>
             <text key="name" text="Area name" default="" use_last_as_default="true"/>
-
+            
             <roles>
                 <role key="outer" text="left border" requisite="required" type="way" />
                 <role key="inner" text="right border" requisite="optional" type="way" />
-            </roles>
+            </roles> 
         </item>
         <item name="Keepout" icon="presets/vehicle/restriction/motorcar.svg" type="relation" preset_name_label="true">
             <key key="type" value="multipolygon"/>
@@ -127,7 +127,7 @@
             <roles>
                 <role key="outer" text="left border" requisite="required" type="way" />
                 <role key="inner" text="right border" requisite="optional" type="way" />
-            </roles>
+            </roles> 
         </item>
         <item name="Building" icon="presets/accommodation/basic_hut.svg" type="relation" preset_name_label="true">
             <key key="type" value="multipolygon"/>
@@ -135,7 +135,7 @@
             <roles>
                 <role key="outer" text="left border" requisite="required" type="way" />
                 <role key="inner" text="right border" requisite="optional" type="way" />
-            </roles>
+            </roles> 
         </item>
         <item name="Traffic island" icon="presets/vehicle/island.svg" type="relation" preset_name_label="true">
             <key key="type" value="multipolygon"/>
@@ -143,7 +143,7 @@
             <roles>
                 <role key="outer" text="left border" requisite="required" type="way" />
                 <role key="inner" text="right border" requisite="optional" type="way" />
-            </roles>
+            </roles> 
         </item>
         <item name="House exit" icon="presets/misc/entrance_exit.svg" type="relation" preset_name_label="true">
             <key key="type" value="multipolygon"/>
@@ -154,7 +154,7 @@
             <roles>
                 <role key="outer" text="left border" requisite="required" type="way" />
                 <role key="inner" text="right border" requisite="optional" type="way" />
-            </roles>
+            </roles> 
         </item>
         <item name="Freespace" icon="presets/misc/no_icon.svg" type="relation" preset_name_label="true">
             <key key="type" value="multipolygon"/>
@@ -165,7 +165,7 @@
             <roles>
                 <role key="outer" text="left border" requisite="required" type="way" />
                 <role key="inner" text="right border" requisite="optional" type="way" />
-            </roles>
+            </roles> 
         </item>
     </group>
     <group name="Regulatory Elements">
@@ -176,17 +176,17 @@
                 <role key="refers" text="Traffic lights(s)" requisite="required" type="way" />
                 <role key="ref_line" text="Stop line" requisite="required" type="way"/>
             </roles>
-        </item>
+        </item> 
         <item name="Right of way" icon="presets/vehicle/restriction/stop.svg" type="relation" preset_name_label="true">
             <key key="type" value="regulatory_element"/>
-            <key key="subtype" value="right_of_way"/>
+            <key key="subtype" value="right_of_way"/>            
             <roles>
                 <role key="refers" text="Traffic signs(s)" requisite="optional" type="way" />
                 <role key="ref_line" text="Stop line (required unless type is yield_from)" requisite="optional" type="way"/>
                 <role key="right_of_way" text="Lanelets that have right of way" requisite="required" type="relation"/>
                 <role key="yield" text="Lanelets that have to yield" requisite="required" type="relation"/>
             </roles>
-        </item>
+        </item> 
         <item name="Speed limit" icon="presets/vehicle/restriction/maxspeed.svg" type="relation" preset_name_label="true">
             <key key="type" value="regulatory_element"/>
             <key key="subtype" value="speed_limit"/>
@@ -196,7 +196,7 @@
                 <role key="ref_line" text="Valid from" requisite="optional" type="way"/>
                 <role key="cancel_line" text="Valid to" requisite="optional" type="way"/>
             </roles>
-        </item>
+        </item> 
         <item name="Traffic sign" icon="presets/vehicle/restriction/restrictions.svg" type="relation" preset_name_label="true">
             <key key="type" value="regulatory_element"/>
             <key key="subtype" value="traffic_sign"/>
@@ -206,7 +206,7 @@
                 <role key="ref_line" text="Valid from" requisite="optional" type="way"/>
                 <role key="cancel_line" text="Valid to" requisite="optional" type="way"/>
             </roles>
-        </item>
+        </item> 
     </group> <!-- Regulatory elements -->
     <group name="Lines">
         <item name="Dashed line" icon="presets/vehicle/crossing_unmarked.svg" type="way,closedway" preset_name_label="true">
@@ -225,21 +225,21 @@
             <key key="type" value="road_border"/>
         </item>
         <item name="Guard rail" icon="presets/barrier/guard_rail.svg" type="way,closedway" preset_name_label="true">
-            <key key="type" value="guard_rail"/>
+            <key key="type" value="guard_rail"/>            
         </item>
         <item name="Curbstone high" icon="presets/barrier/kerb.svg" type="way,closedway" preset_name_label="true">
-            <key key="type" value="curbstone"/>
+            <key key="type" value="curbstone"/>            
             <key key="subtype" value="high"/>
         </item>
         <item name="Curbstone low" icon="presets/transport/passage/tunnel_avalanche_protector.svg" type="way,closedway" preset_name_label="true">
-            <key key="type" value="curbstone"/>
+            <key key="type" value="curbstone"/>            
             <key key="subtype" value="low"/>
         </item>
         <item name="Fence" icon="presets/barrier/fence.svg" type="way,closedway" preset_name_label="true">
-            <key key="type" value="fence"/>
+            <key key="type" value="fence"/>            
         </item>
         <item name="Wall" icon="presets/barrier/wall.svg" type="way,closedway" preset_name_label="true">
-            <key key="type" value="wall"/>
+            <key key="type" value="wall"/>            
         </item>
         <item name="Virtual line" icon="presets/transport/way/way_road.svg" type="way,closedway" preset_name_label="true">
             <key key="type" value="virtual"/>

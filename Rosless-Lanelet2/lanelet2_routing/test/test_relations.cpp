@@ -1,15 +1,14 @@
-#include "lanelet2_routing/RoutingGraph.h"
-#include "test_routing_map.h"
+#include <gtest/gtest.h>
 
 #include <boost/optional/optional_io.hpp>
 
-#include <gtest/gtest.h>
+#include "lanelet2_routing/RoutingGraph.h"
+#include "test_routing_map.h"
 
 using namespace lanelet;
 using namespace lanelet::routing::tests;
 
-TEST_F(GermanVehicleGraph, LaneChangesLeft)
-{  // NOLINT
+TEST_F(GermanVehicleGraph, LaneChangesLeft) {  // NOLINT
   // Multiple1
   Optional<ConstLanelet> left = graph->left(lanelets.at(2001));
   EXPECT_TRUE((!!left));
@@ -19,8 +18,7 @@ TEST_F(GermanVehicleGraph, LaneChangesLeft)
   EXPECT_FALSE((!!left));
 }
 
-TEST_F(GermanVehicleGraph, LaneChangesLeftMerging)
-{  // NOLINT
+TEST_F(GermanVehicleGraph, LaneChangesLeftMerging) {  // NOLINT
   Optional<ConstLanelet> left = graph->left(lanelets.at(2005));
   EXPECT_FALSE((!!left));
 
@@ -28,8 +26,7 @@ TEST_F(GermanVehicleGraph, LaneChangesLeftMerging)
   EXPECT_FALSE((!!left));
 }
 
-TEST_F(GermanVehicleGraph, LaneChangesLeftDiverging)
-{  // NOLINT
+TEST_F(GermanVehicleGraph, LaneChangesLeftDiverging) {  // NOLINT
   Optional<ConstLanelet> left = graph->left(lanelets.at(2008));
   EXPECT_FALSE((!!left));
 
@@ -37,8 +34,7 @@ TEST_F(GermanVehicleGraph, LaneChangesLeftDiverging)
   EXPECT_FALSE((!!left));
 }
 
-TEST_F(GermanVehicleGraph, LaneChangesLeftMaxHose)
-{  // NOLINT
+TEST_F(GermanVehicleGraph, LaneChangesLeftMaxHose) {  // NOLINT
   Optional<ConstLanelet> left = graph->left(lanelets.at(2016));
   EXPECT_FALSE((!!left));
 
@@ -46,15 +42,13 @@ TEST_F(GermanVehicleGraph, LaneChangesLeftMaxHose)
   EXPECT_FALSE((!!left));
 }
 
-TEST_F(GermanVehicleGraph, LaneChangesLeftInvalid)
-{  // NOLINT
+TEST_F(GermanVehicleGraph, LaneChangesLeftInvalid) {  // NOLINT
   ConstLanelet invalidLanelet;
   Optional<ConstLanelet> left = graph->left(invalidLanelet);
   EXPECT_FALSE((!!left));
 }
 
-TEST_F(GermanVehicleGraph, LaneChangesRight)
-{  // NOLINT
+TEST_F(GermanVehicleGraph, LaneChangesRight) {  // NOLINT
   // Multiple1
   Optional<ConstLanelet> right = graph->right(lanelets.at(2003));
   EXPECT_TRUE((!!right));
@@ -70,8 +64,7 @@ TEST_F(GermanVehicleGraph, LaneChangesRight)
   EXPECT_FALSE((!!right));
 }
 
-TEST_F(GermanVehicleGraph, LaneChangesRightMerging)
-{  // NOLINT
+TEST_F(GermanVehicleGraph, LaneChangesRightMerging) {  // NOLINT
   Optional<ConstLanelet> right = graph->right(lanelets.at(2006));
   EXPECT_FALSE((!!right));
 
@@ -79,8 +72,7 @@ TEST_F(GermanVehicleGraph, LaneChangesRightMerging)
   EXPECT_FALSE((!!right));
 }
 
-TEST_F(GermanVehicleGraph, LaneChangesRightDiverging)
-{  // NOLINT
+TEST_F(GermanVehicleGraph, LaneChangesRightDiverging) {  // NOLINT
   Optional<ConstLanelet> right = graph->right(lanelets.at(2008));
   EXPECT_FALSE((!!right));
 
@@ -88,8 +80,7 @@ TEST_F(GermanVehicleGraph, LaneChangesRightDiverging)
   EXPECT_FALSE((!!right));
 }
 
-TEST_F(GermanVehicleGraph, LaneChangesRightMaxHose)
-{  // NOLINT
+TEST_F(GermanVehicleGraph, LaneChangesRightMaxHose) {  // NOLINT
   Optional<ConstLanelet> right = graph->right(lanelets.at(2016));
   EXPECT_FALSE((!!right));
 
@@ -97,16 +88,14 @@ TEST_F(GermanVehicleGraph, LaneChangesRightMaxHose)
   EXPECT_FALSE((!!right));
 }
 
-TEST_F(GermanVehicleGraph, LaneChangesRightInvalid)
-{  // NOLINT
+TEST_F(GermanVehicleGraph, LaneChangesRightInvalid) {  // NOLINT
   // Invalid
   ConstLanelet invalidLanelet;
   Optional<ConstLanelet> right = graph->right(invalidLanelet);
   EXPECT_FALSE((!!right));
 }
 
-TEST_F(GermanVehicleGraph, AllLaneChangesLeft)
-{  // NOLINT
+TEST_F(GermanVehicleGraph, AllLaneChangesLeft) {  // NOLINT
   // Multiple2
   ConstLanelets left;
   left = graph->lefts(lanelets.at(2012));
@@ -126,8 +115,7 @@ TEST_F(GermanVehicleGraph, AllLaneChangesLeft)
   EXPECT_TRUE(std::find(left.begin(), left.end(), lanelets.at(2013)) != left.end());
 }
 
-TEST_F(GermanVehicleGraph, AllLaneChangesRight)
-{  // NOLINT
+TEST_F(GermanVehicleGraph, AllLaneChangesRight) {  // NOLINT
   // Multiple2
   ConstLanelets right;
   right = graph->rights(lanelets.at(2011));
@@ -147,8 +135,7 @@ TEST_F(GermanVehicleGraph, AllLaneChangesRight)
   EXPECT_TRUE(std::find(right.begin(), right.end(), lanelets.at(2015)) != right.end());
 }
 
-TEST_F(GermanVehicleGraph, FollowingWithoutLaneChange)
-{  // NOLINT
+TEST_F(GermanVehicleGraph, FollowingWithoutLaneChange) {  // NOLINT
   // Multiple1
   ConstLanelets following = graph->following(lanelets.at(2001), false);
   EXPECT_EQ(following.size(), 1ul);
@@ -167,15 +154,13 @@ TEST_F(GermanVehicleGraph, FollowingWithoutLaneChange)
   EXPECT_TRUE(std::find(following.begin(), following.end(), lanelets.at(2005)) != following.end());
 }
 
-TEST_F(GermanVehicleGraph, FollowingWithoutLaneChangeMerging)
-{  // NOLINT
+TEST_F(GermanVehicleGraph, FollowingWithoutLaneChangeMerging) {  // NOLINT
   ConstLanelets following = graph->following(lanelets.at(2005), false);
   EXPECT_EQ(following.size(), 1ul);
   EXPECT_TRUE(std::find(following.begin(), following.end(), lanelets.at(2007)) != following.end());
 }
 
-TEST_F(GermanVehicleGraph, FollowingWithoutLaneChangeDiverging)
-{  // NOLINT
+TEST_F(GermanVehicleGraph, FollowingWithoutLaneChangeDiverging) {  // NOLINT
   // Single Lane -> Diverging
   ConstLanelets following = graph->following(lanelets.at(2007), false);
   EXPECT_EQ(following.size(), 2ul);
@@ -183,8 +168,7 @@ TEST_F(GermanVehicleGraph, FollowingWithoutLaneChangeDiverging)
   EXPECT_TRUE(std::find(following.begin(), following.end(), lanelets.at(2009)) != following.end());
 }
 
-TEST_F(GermanVehicleGraph, FollowingWithoutLaneChangeMaxHose)
-{  // NOLINT
+TEST_F(GermanVehicleGraph, FollowingWithoutLaneChangeMaxHose) {  // NOLINT
   // Max Hose Problem
   ConstLanelets following = graph->following(lanelets.at(2018), false);
   EXPECT_EQ(following.size(), 1ul);
@@ -204,24 +188,21 @@ TEST_F(GermanVehicleGraph, FollowingWithoutLaneChangeMaxHose)
 
   following = graph->following(lanelets.at(2021), false);
   EXPECT_EQ(following.size(), 1ul);
-  EXPECT_TRUE(
-    std::find(following.begin(), following.end(), lanelets.at(2020).invert()) != following.end());
+  EXPECT_TRUE(std::find(following.begin(), following.end(), lanelets.at(2020).invert()) != following.end());
 
   following = graph->following(lanelets.at(2020).invert(), false);
   EXPECT_EQ(following.size(), 1ul);
   EXPECT_TRUE(std::find(following.begin(), following.end(), lanelets.at(2018)) != following.end());
 }
 
-TEST_F(GermanVehicleGraph, FollowingWithoutLaneChangeInvalid)
-{  // NOLINT
+TEST_F(GermanVehicleGraph, FollowingWithoutLaneChangeInvalid) {  // NOLINT
   // Invalid
   ConstLanelet invalidLanelet;
   ConstLanelets following = graph->following(invalidLanelet, false);
   EXPECT_TRUE(following.empty());
 }
 
-TEST_F(GermanVehicleGraph, FollowingWithLaneChange)
-{  // NOLINT
+TEST_F(GermanVehicleGraph, FollowingWithLaneChange) {  // NOLINT
   // Multiple1
   ConstLanelets following = graph->following(lanelets.at(2001), true);
   EXPECT_EQ(following.size(), 2ul);
@@ -242,8 +223,7 @@ TEST_F(GermanVehicleGraph, FollowingWithLaneChange)
   EXPECT_TRUE(std::find(following.begin(), following.end(), lanelets.at(2005)) != following.end());
 }
 
-TEST_F(GermanVehicleGraph, FollowingWithLaneChangeMerging)
-{  // NOLINT
+TEST_F(GermanVehicleGraph, FollowingWithLaneChangeMerging) {  // NOLINT
   ConstLanelets following = graph->following(lanelets.at(2005), true);
   EXPECT_EQ(following.size(), 1ul);
   EXPECT_TRUE(std::find(following.begin(), following.end(), lanelets.at(2007)) != following.end());
@@ -253,8 +233,7 @@ TEST_F(GermanVehicleGraph, FollowingWithLaneChangeMerging)
   EXPECT_TRUE(std::find(following.begin(), following.end(), lanelets.at(2007)) != following.end());
 }
 
-TEST_F(GermanVehicleGraph, FollowingWithLaneChangeDiverging)
-{  // NOLINT
+TEST_F(GermanVehicleGraph, FollowingWithLaneChangeDiverging) {  // NOLINT
   // Single Lane -> Diverging
   ConstLanelets following = graph->following(lanelets.at(2007), true);
   EXPECT_EQ(following.size(), 2ul);
@@ -262,8 +241,7 @@ TEST_F(GermanVehicleGraph, FollowingWithLaneChangeDiverging)
   EXPECT_TRUE(std::find(following.begin(), following.end(), lanelets.at(2009)) != following.end());
 }
 
-TEST_F(GermanVehicleGraph, FollowingWithLaneChangeMaxHose)
-{  // NOLINT
+TEST_F(GermanVehicleGraph, FollowingWithLaneChangeMaxHose) {  // NOLINT
   // Max Hose Problem
   ConstLanelets following = graph->following(lanelets.at(2018), true);
   EXPECT_EQ(following.size(), 1ul);
@@ -283,16 +261,14 @@ TEST_F(GermanVehicleGraph, FollowingWithLaneChangeMaxHose)
 
   following = graph->following(lanelets.at(2021), true);
   EXPECT_EQ(following.size(), 1ul);
-  EXPECT_TRUE(
-    std::find(following.begin(), following.end(), lanelets.at(2020).invert()) != following.end());
+  EXPECT_TRUE(std::find(following.begin(), following.end(), lanelets.at(2020).invert()) != following.end());
 
   following = graph->following(lanelets.at(2020).invert(), true);
   EXPECT_EQ(following.size(), 1ul);
   EXPECT_TRUE(std::find(following.begin(), following.end(), lanelets.at(2018)) != following.end());
 }
 
-TEST_F(GermanVehicleGraph, PreviousWithoutLaneChange)
-{  // NOLINT
+TEST_F(GermanVehicleGraph, PreviousWithoutLaneChange) {  // NOLINT
   // Multiple1
   ConstLanelets previous;
   previous = graph->previous(lanelets.at(2001), false);
@@ -310,8 +286,7 @@ TEST_F(GermanVehicleGraph, PreviousWithoutLaneChange)
   EXPECT_TRUE(std::find(previous.begin(), previous.end(), lanelets.at(2003)) != previous.end());
 }
 
-TEST_F(GermanVehicleGraph, PreviousWithoutLaneChangeMerging)
-{  // NOLINT
+TEST_F(GermanVehicleGraph, PreviousWithoutLaneChangeMerging) {  // NOLINT
   ConstLanelets previous = graph->previous(lanelets.at(2005), false);
   EXPECT_EQ(previous.size(), 1ul);
   EXPECT_TRUE(std::find(previous.begin(), previous.end(), lanelets.at(2004)) != previous.end());
@@ -321,16 +296,14 @@ TEST_F(GermanVehicleGraph, PreviousWithoutLaneChangeMerging)
   EXPECT_TRUE(std::find(previous.begin(), previous.end(), lanelets.at(2002)) != previous.end());
 }
 
-TEST_F(GermanVehicleGraph, PreviousWithoutLaneChangeSingleLane)
-{  // NOLINT
+TEST_F(GermanVehicleGraph, PreviousWithoutLaneChangeSingleLane) {  // NOLINT
   ConstLanelets previous = graph->previous(lanelets.at(2007), false);
   EXPECT_EQ(previous.size(), 2ul);
   EXPECT_TRUE(std::find(previous.begin(), previous.end(), lanelets.at(2005)) != previous.end());
   EXPECT_TRUE(std::find(previous.begin(), previous.end(), lanelets.at(2006)) != previous.end());
 }
 
-TEST_F(GermanVehicleGraph, PreviousWithoutLaneChangeDiverging)
-{  // NOLINT
+TEST_F(GermanVehicleGraph, PreviousWithoutLaneChangeDiverging) {  // NOLINT
   ConstLanelets previous = graph->previous(lanelets.at(2008), false);
   EXPECT_EQ(previous.size(), 1ul);
   EXPECT_TRUE(std::find(previous.begin(), previous.end(), lanelets.at(2007)) != previous.end());
@@ -340,8 +313,7 @@ TEST_F(GermanVehicleGraph, PreviousWithoutLaneChangeDiverging)
   EXPECT_TRUE(std::find(previous.begin(), previous.end(), lanelets.at(2007)) != previous.end());
 }
 
-TEST_F(GermanVehicleGraph, PreviousWithoutLaneChangeMaxHose)
-{  // NOLINT
+TEST_F(GermanVehicleGraph, PreviousWithoutLaneChangeMaxHose) {  // NOLINT
   // Max Hose Problem
   ConstLanelets previous = graph->previous(lanelets.at(2019), false);
   EXPECT_EQ(previous.size(), 1ul);
@@ -369,23 +341,20 @@ TEST_F(GermanVehicleGraph, PreviousWithoutLaneChangeMaxHose)
 
   previous = graph->previous(lanelets.at(2018), false);
   EXPECT_EQ(previous.size(), 1ul);
-  EXPECT_TRUE(
-    std::find(previous.begin(), previous.end(), lanelets.at(2020).invert()) != previous.end());
+  EXPECT_TRUE(std::find(previous.begin(), previous.end(), lanelets.at(2020).invert()) != previous.end());
 
   previous = graph->previous(lanelets.at(2016), false);
   EXPECT_EQ(previous.size(), 1ul);
   EXPECT_TRUE(std::find(previous.begin(), previous.end(), lanelets.at(2018)) != previous.end());
 }
 
-TEST_F(GermanVehicleGraph, PreviousWithoutLaneChangeInvalid)
-{  // NOLINT
+TEST_F(GermanVehicleGraph, PreviousWithoutLaneChangeInvalid) {  // NOLINT
   ConstLanelet invalidLanelet;
   ConstLanelets previous = graph->previous(invalidLanelet, false);
   EXPECT_TRUE(previous.empty());
 }
 
-TEST_F(GermanVehicleGraph, PreviousWithLaneChange)
-{  // NOLINT
+TEST_F(GermanVehicleGraph, PreviousWithLaneChange) {  // NOLINT
   // Multiple1
   ConstLanelets previous = graph->previous(lanelets.at(2001), true);
   EXPECT_EQ(previous.size(), 1ul);
@@ -404,8 +373,7 @@ TEST_F(GermanVehicleGraph, PreviousWithLaneChange)
   EXPECT_TRUE(std::find(previous.begin(), previous.end(), lanelets.at(2003)) != previous.end());
 }
 
-TEST_F(GermanVehicleGraph, PreviousWithLaneChangeMerging)
-{  // NOLINT
+TEST_F(GermanVehicleGraph, PreviousWithLaneChangeMerging) {  // NOLINT
   ConstLanelets previous = graph->previous(lanelets.at(2005), true);
   EXPECT_EQ(previous.size(), 1ul);
   EXPECT_TRUE(std::find(previous.begin(), previous.end(), lanelets.at(2004)) != previous.end());
@@ -415,16 +383,14 @@ TEST_F(GermanVehicleGraph, PreviousWithLaneChangeMerging)
   EXPECT_TRUE(std::find(previous.begin(), previous.end(), lanelets.at(2002)) != previous.end());
 }
 
-TEST_F(GermanVehicleGraph, PreviousWithLaneChangeSingleLane)
-{  // NOLINT
+TEST_F(GermanVehicleGraph, PreviousWithLaneChangeSingleLane) {  // NOLINT
   ConstLanelets previous = graph->previous(lanelets.at(2007), true);
   EXPECT_EQ(previous.size(), 2ul);
   EXPECT_TRUE(std::find(previous.begin(), previous.end(), lanelets.at(2005)) != previous.end());
   EXPECT_TRUE(std::find(previous.begin(), previous.end(), lanelets.at(2006)) != previous.end());
 }
 
-TEST_F(GermanVehicleGraph, PreviousWithLaneChangeDiverging)
-{  // NOLINT
+TEST_F(GermanVehicleGraph, PreviousWithLaneChangeDiverging) {  // NOLINT
   ConstLanelets previous = graph->previous(lanelets.at(2008), true);
   EXPECT_EQ(previous.size(), 1ul);
   EXPECT_TRUE(std::find(previous.begin(), previous.end(), lanelets.at(2007)) != previous.end());
@@ -434,8 +400,7 @@ TEST_F(GermanVehicleGraph, PreviousWithLaneChangeDiverging)
   EXPECT_TRUE(std::find(previous.begin(), previous.end(), lanelets.at(2007)) != previous.end());
 }
 
-TEST_F(GermanVehicleGraph, PreviousWithLaneChangeMaxHose)
-{  // NOLINT
+TEST_F(GermanVehicleGraph, PreviousWithLaneChangeMaxHose) {  // NOLINT
   ConstLanelets previous = graph->previous(lanelets.at(2019), true);
   EXPECT_EQ(previous.size(), 1ul);
   EXPECT_TRUE(std::find(previous.begin(), previous.end(), lanelets.at(2017)) != previous.end());
@@ -462,23 +427,20 @@ TEST_F(GermanVehicleGraph, PreviousWithLaneChangeMaxHose)
 
   previous = graph->previous(lanelets.at(2018), true);
   EXPECT_EQ(previous.size(), 1ul);
-  EXPECT_TRUE(
-    std::find(previous.begin(), previous.end(), lanelets.at(2020).invert()) != previous.end());
+  EXPECT_TRUE(std::find(previous.begin(), previous.end(), lanelets.at(2020).invert()) != previous.end());
 
   previous = graph->previous(lanelets.at(2016), true);
   EXPECT_EQ(previous.size(), 1ul);
   EXPECT_TRUE(std::find(previous.begin(), previous.end(), lanelets.at(2018)) != previous.end());
 }
 
-TEST_F(GermanVehicleGraph, PreviousWithLaneChangeInvalid)
-{  // NOLINT
+TEST_F(GermanVehicleGraph, PreviousWithLaneChangeInvalid) {  // NOLINT
   ConstLanelet invalidLanelet;
   ConstLanelets previous = graph->previous(invalidLanelet, true);
   EXPECT_TRUE(previous.empty());
 }
 
-TEST_F(GermanVehicleGraph, GetBesides)
-{  // NOLINT
+TEST_F(GermanVehicleGraph, GetBesides) {  // NOLINT
   // Diverging2
   ConstLanelets laneletSet;
   laneletSet = graph->besides(lanelets.at(2010));
@@ -510,8 +472,7 @@ TEST_F(GermanVehicleGraph, GetBesides)
   EXPECT_EQ(laneletSet[2], lanelets.at(2015));
 }
 
-TEST_F(GermanVehicleGraph, conflicting)
-{  // NOLINT
+TEST_F(GermanVehicleGraph, conflicting) {  // NOLINT
   // Normal Lanelets
   auto result = graph->conflicting(lanelets.at(2007));
   EXPECT_EQ(result.size(), 0ul);
@@ -526,8 +487,7 @@ TEST_F(GermanVehicleGraph, conflicting)
   EXPECT_EQ(result.size(), 1ul);
 }
 
-TEST_F(GermanVehicleGraph, conflicting3d)
-{  // NOLINT
+TEST_F(GermanVehicleGraph, conflicting3d) {  // NOLINT
   // Bridge lanelet
   auto result = graph->conflicting(lanelets.at(2005));
   ASSERT_EQ(result.size(), 1ul);
@@ -541,8 +501,7 @@ TEST_F(GermanVehicleGraph, conflicting3d)
   EXPECT_EQ(result.size(), 0ul);
 }
 
-TEST_F(GermanVehicleGraph, conflictingBothWays)
-{  // NOLINT
+TEST_F(GermanVehicleGraph, conflictingBothWays) {  // NOLINT
   // Both ways Lanelet
   auto result = graph->conflicting(lanelets.at(2020));
   ASSERT_EQ(result.size(), 1ul);
@@ -553,24 +512,21 @@ TEST_F(GermanVehicleGraph, conflictingBothWays)
   EXPECT_EQ(result.front().lanelet()->inverted(), lanelets.at(2020).inverted());
 }
 
-TEST_F(GermanVehicleGraph, conflictingMerging)
-{  // NOLINT
+TEST_F(GermanVehicleGraph, conflictingMerging) {  // NOLINT
   auto result = graph->conflicting(lanelets.at(2005));
   ASSERT_EQ(result.size(), 1ul);
   EXPECT_EQ(result.front(), lanelets.at(2006));
 }
 
-TEST_F(GermanVehicleGraph, conflictingDiverging)
-{  // NOLINT
+TEST_F(GermanVehicleGraph, conflictingDiverging) {  // NOLINT
   auto result = graph->conflicting(lanelets.at(2008));
   ASSERT_EQ(result.size(), 1ul);
   EXPECT_EQ(result.front(), lanelets.at(2009));
 }
 
-TEST_F(RoutingGraphTest, routingCostOnLaneChange)
-{  // NOLINT
-  // tests that all lane changes are not possible when the space for a lane change is too small
-  // according to the routing cost object
+TEST_F(RoutingGraphTest, routingCostOnLaneChange) {  // NOLINT
+  // tests that all lane changes are not possible when the space for a lane change is too small according to the routing
+  // cost object
   auto graph = setUpGermanVehicleGraph(*testData.laneletMap, 2, 2, 3);
   auto llt = [&](auto id) -> ConstLanelet { return lanelets.at(id); };
   EXPECT_EQ(graph->left(lanelets.at(2012)), llt(2011));

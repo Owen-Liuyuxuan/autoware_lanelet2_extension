@@ -1,31 +1,15 @@
 #pragma once
 #include "lanelet2_core/Forward.h"
 
-namespace lanelet
-{
-namespace traits
-{
-struct PointTag
-{
-};  //! Identifies PointPrimitives
-struct BoundingBoxTag
-{
-};  //! Identifies bounding boxes
-struct LineStringTag
-{
-};  //! Identifies LineStringPrimitives
-struct PolygonTag
-{
-};  //! Identifies PolygonPrimitives
-struct LaneletTag
-{
-};  //! Identifies LaneletPrimitives
-struct AreaTag
-{
-};  //! Identifies AreaPrimitives
-struct RegulatoryElementTag
-{
-};  //! Identifies RegulatoryElementPrimitives
+namespace lanelet {
+namespace traits {
+struct PointTag {};              //! Identifies PointPrimitives
+struct BoundingBoxTag {};        //! Identifies bounding boxes
+struct LineStringTag {};         //! Identifies LineStringPrimitives
+struct PolygonTag {};            //! Identifies PolygonPrimitives
+struct LaneletTag {};            //! Identifies LaneletPrimitives
+struct AreaTag {};               //! Identifies AreaPrimitives
+struct RegulatoryElementTag {};  //! Identifies RegulatoryElementPrimitives
 
 /**
  *  @brief Trait class for querying information on a lanelet primitive
@@ -33,8 +17,7 @@ struct RegulatoryElementTag
  * All lanelet primitives are compatible with this trait class.
  */
 template <typename T>
-struct PrimitiveTraits
-{
+struct PrimitiveTraits {
   using DataType = typename T::DataType;
   using ConstType = typename T::ConstType;
   using MutableType = typename T::MutableType;
@@ -45,8 +28,7 @@ struct PrimitiveTraits
 
 // specialization for RegulatoryElementPtr
 template <>
-struct PrimitiveTraits<RegulatoryElementPtr>
-{
+struct PrimitiveTraits<RegulatoryElementPtr> {
   using DataType = RegulatoryElementData;
   using ConstType = RegulatoryElementConstPtr;
   using MutableType = RegulatoryElementPtr;
@@ -55,8 +37,7 @@ struct PrimitiveTraits<RegulatoryElementPtr>
   using Category = RegulatoryElementTag;
 };
 template <>
-struct PrimitiveTraits<RegulatoryElementConstPtr>
-{
+struct PrimitiveTraits<RegulatoryElementConstPtr> {
   using DataType = RegulatoryElementData;
   using ConstType = RegulatoryElementConstPtr;
   using MutableType = RegulatoryElementPtr;
@@ -67,32 +48,27 @@ struct PrimitiveTraits<RegulatoryElementConstPtr>
 
 //! Can be used to determine which primitive type is managed by a primitive
 template <typename PrimitiveT>
-struct Owned
-{
+struct Owned {
   using Type = PrimitiveT;
 };
 
 template <>
-struct Owned<LineString3d>
-{
+struct Owned<LineString3d> {
   using Type = Point3d;
 };
 
 template <>
-struct Owned<Polygon3d>
-{
+struct Owned<Polygon3d> {
   using Type = Point3d;
 };
 
 template <>
-struct Owned<Lanelet>
-{
+struct Owned<Lanelet> {
   using Type = LineString3d;
 };
 
 template <>
-struct Owned<Area>
-{
+struct Owned<Area> {
   using Type = LineString3d;
 };
 
@@ -117,42 +93,36 @@ using ThreeD = typename PrimitiveTraits<PrimitiveT>::ThreeDType;
 
 //! Converts a primitive to its matching threeD type
 template <typename PrimitiveT>
-auto to3D(const PrimitiveT & primitive) -> ThreeD<PrimitiveT>
-{
+auto to3D(const PrimitiveT& primitive) -> ThreeD<PrimitiveT> {
   return ThreeD<PrimitiveT>(primitive);
 }
 
 //! Converts a primitive to its matching twoD type
 template <typename PrimitiveT>
-auto to2D(const PrimitiveT & primitive) -> TwoD<PrimitiveT>
-{
+auto to2D(const PrimitiveT& primitive) -> TwoD<PrimitiveT> {
   return TwoD<PrimitiveT>(primitive);
 }
 
 //! Converts a primitive to its matching const type
 template <typename PrimitiveT>
-ConstPrimitiveType<PrimitiveT> toConst(const PrimitiveT & primitive)
-{
+ConstPrimitiveType<PrimitiveT> toConst(const PrimitiveT& primitive) {
   return ConstPrimitiveType<PrimitiveT>(primitive);
 }
 
 template <typename PrimitiveT>
-constexpr bool isConst()
-{
+constexpr bool isConst() {
   return std::is_same<PrimitiveT, ConstPrimitiveType<PrimitiveT>>::value;
 }
 
 //! Checks (at compile time) whether a primitive is two dimensional
 template <typename PrimitiveT>
-constexpr bool is2D()
-{
+constexpr bool is2D() {
   return std::is_same<std::decay_t<PrimitiveT>, TwoD<PrimitiveT>>::value;
 }
 
 //! Checks (at compile time) whether a primitive is three dimensional
 template <typename PrimitiveT>
-constexpr bool is3D()
-{
+constexpr bool is3D() {
   return std::is_same<std::decay_t<PrimitiveT>, ThreeD<PrimitiveT>>::value;
 }
 
@@ -160,8 +130,7 @@ enum class Dimensions { Two = 2, Three = 3 };
 
 //! Specialization of traits for points
 template <typename PointT>
-struct PointTraits : PrimitiveTraits<PointT>
-{
+struct PointTraits : PrimitiveTraits<PointT> {
   using BasicPoint = typename PointT::BasicPoint;
   using ConstPoint = typename PrimitiveTraits<PointT>::ConstType;
   using MutablePoint = typename PrimitiveTraits<PointT>::MutableType;
@@ -171,16 +140,14 @@ struct PointTraits : PrimitiveTraits<PointT>
 
 //! Specialization of traits for linestrings
 template <typename LineStringT>
-struct LineStringTraits : PrimitiveTraits<LineStringT>
-{
+struct LineStringTraits : PrimitiveTraits<LineStringT> {
   using PointType = typename LineStringT::PointType;
   using HybridType = typename LineStringT::HybridType;
 };
 
 //! Specialization of traits for polygons
 template <typename PolygonT>
-struct PolygonTraits : PrimitiveTraits<PolygonT>
-{
+struct PolygonTraits : PrimitiveTraits<PolygonT> {
   using PointType = typename PolygonT::PointType;
   using HybridType = typename PolygonT::HybridType;
 };
@@ -195,34 +162,28 @@ template <typename PointT>
 using MutablePointT = typename PointTraits<PointT>::MutablePoint;
 
 template <typename PointT>
-auto toBasicPoint(const PointT & point)
-  -> std::enable_if_t<PointTraits<PointT>::IsPrimitive, BasicPointT<PointT>>
-{
+auto toBasicPoint(const PointT& point) -> std::enable_if_t<PointTraits<PointT>::IsPrimitive, BasicPointT<PointT>> {
   return point.basicPoint();
 }
 template <typename PointT>
-auto toBasicPoint(const PointT & point) -> std::enable_if_t<
-  !PointTraits<PointT>::IsPrimitive && std::is_same<PointT, BasicPointT<PointT>>::value, PointT>
-{
+auto toBasicPoint(const PointT& point)
+    -> std::enable_if_t<!PointTraits<PointT>::IsPrimitive && std::is_same<PointT, BasicPointT<PointT>>::value, PointT> {
   return point;
 }
 template <typename PointT>
-auto toBasicPoint(const PointT & point) -> std::enable_if_t<
-  !PointTraits<PointT>::IsPrimitive && !std::is_same<PointT, BasicPointT<PointT>>::value,
-  BasicPointT<PointT>>
-{
+auto toBasicPoint(const PointT& point)
+    -> std::enable_if_t<!PointTraits<PointT>::IsPrimitive && !std::is_same<PointT, BasicPointT<PointT>>::value,
+                        BasicPointT<PointT>> {
   return BasicPointT<PointT>(point);
 }
 
 template <typename PrimT, typename TagT>
-constexpr bool isCategory()
-{
+constexpr bool isCategory() {
   return std::is_same<typename PrimitiveTraits<std::decay_t<PrimT>>::Category, TagT>::value;
 }
 
 template <typename T>
-constexpr bool noRegelem()
-{
+constexpr bool noRegelem() {
   return !traits::isCategory<T, traits::RegulatoryElementTag>();
 }
 
@@ -230,14 +191,12 @@ template <typename LineStringT>
 using PointType = typename LineStringTraits<LineStringT>::PointType;
 
 template <typename PrimT>
-Id getId(const PrimT & prim)
-{
+Id getId(const PrimT& prim) {
   return prim.id();
 }
 }  // namespace traits
 
-namespace utils
-{
+namespace utils {
 // make trait based helper functions available in utils namespace
 using traits::getId;
 using traits::to2D;

@@ -30,7 +30,7 @@ node[id][shortest_path]::id
 way[relation]
 {
     width: 3;
-    color: #c0c0c0;
+    color: #c0c0c0;	
 }
 
 way[relation]
@@ -102,3 +102,4 @@ way[relation_reverse_3]::relation_reverse_3
 	font-size: 14;
 	text-color: red;
 }
+

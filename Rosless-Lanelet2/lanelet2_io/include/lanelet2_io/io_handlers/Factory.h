@@ -1,9 +1,4 @@
 #pragma once
-#include "lanelet2_io/Configuration.h"
-#include "lanelet2_io/Projection.h"
-#include "lanelet2_io/io_handlers/Parser.h"
-#include "lanelet2_io/io_handlers/Writer.h"
-
 #include <lanelet2_core/utility/Utilities.h>
 
 #include <cstring>
@@ -11,19 +6,21 @@
 #include <map>
 #include <string>
 
-namespace lanelet
-{
-namespace io_handlers
-{
+#include "lanelet2_io/Configuration.h"
+#include "lanelet2_io/Projection.h"
+#include "lanelet2_io/io_handlers/Parser.h"
+#include "lanelet2_io/io_handlers/Writer.h"
+
+namespace lanelet {
+namespace io_handlers {
 /**
  * @brief Factory class for all suppored lanelet map parsers
  */
-class ParserFactory
-{  // NOLINT
-public:
-  using ParserCreationFcn = std::function<Parser *(const Projector &, const io::Configuration &)>;
+class ParserFactory {  // NOLINT
+ public:
+  using ParserCreationFcn = std::function<Parser*(const Projector&, const io::Configuration&)>;
 
-  static ParserFactory & instance();
+  static ParserFactory& instance();
 
   /**
    * @brief creates a parser that matches the given name.
@@ -33,9 +30,8 @@ public:
    * @return created parser
    * @throws a lanelet2::UnsupportedIOHandlerError if handler is not registered
    */
-  static Parser::Ptr create(
-    const std::string & parserName, const Projector & projector,
-    const io::Configuration & config = io::Configuration());
+  static Parser::Ptr create(const std::string& parserName, const Projector& projector,
+                            const io::Configuration& config = io::Configuration());
 
   /**
    * @brief creates a matching parser for the given file extension
@@ -46,9 +42,8 @@ public:
    * @throws a lanelet2::UnsupportedExtensionError if extension is not
    * registered
    */
-  static Parser::Ptr createFromExtension(
-    const std::string & extension, const Projector & projector,
-    const io::Configuration & config = io::Configuration());
+  static Parser::Ptr createFromExtension(const std::string& extension, const Projector& projector,
+                                         const io::Configuration& config = io::Configuration());
 
   /**
    * @brief returns all available parsers as vector
@@ -65,10 +60,9 @@ public:
   template <typename T>
   friend class RegisterParser;
 
-private:
-  void registerParser(
-    const std::string & strategy, const std::string & extension,
-    const ParserCreationFcn & factoryFunction);
+ private:
+  void registerParser(const std::string& strategy, const std::string& extension,
+                      const ParserCreationFcn& factoryFunction);
 
   ParserFactory() = default;
   std::map<std::string, ParserCreationFcn> registry_;
@@ -78,12 +72,11 @@ private:
 /**
  * @brief Factory class for all supported lanelet map writers
  */
-class WriterFactory
-{  // NOLINT
-public:
-  using WriterCreationFcn = std::function<Writer *(const Projector &, const io::Configuration &)>;
+class WriterFactory {  // NOLINT
+ public:
+  using WriterCreationFcn = std::function<Writer*(const Projector&, const io::Configuration&)>;
 
-  static WriterFactory & instance();
+  static WriterFactory& instance();
 
   /**
    * @brief creates a writer that matches the given name.
@@ -93,9 +86,8 @@ public:
    * @return created writer
    * @throws a lanelet2::UnsupportedIOHandlerError if handler is not registered
    */
-  static Writer::Ptr create(
-    const std::string & writerName, const Projector & projector,
-    const io::Configuration & config = io::Configuration());
+  static Writer::Ptr create(const std::string& writerName, const Projector& projector,
+                            const io::Configuration& config = io::Configuration());
 
   /**
    * @brief creates a matching writer for the given file extension
@@ -106,9 +98,8 @@ public:
    * @throws a lanelet2::UnsupportedExtensionError if extension is not
    * registered
    */
-  static Writer::Ptr createFromExtension(
-    const std::string & extension, const Projector & projector,
-    const io::Configuration & config = io::Configuration());
+  static Writer::Ptr createFromExtension(const std::string& extension, const Projector& projector,
+                                         const io::Configuration& config = io::Configuration());
 
   /**
    * @brief returns all available writers as vector
@@ -125,10 +116,9 @@ public:
   template <typename T>
   friend class RegisterWriter;
 
-private:
-  void registerWriter(
-    const std::string & strategy, const std::string & extension,
-    const WriterCreationFcn & factoryFunction);
+ private:
+  void registerWriter(const std::string& strategy, const std::string& extension,
+                      const WriterCreationFcn& factoryFunction);
 
   WriterFactory() = default;
   std::map<std::string, WriterCreationFcn> registry_;
@@ -142,17 +132,14 @@ private:
  *   static RegisterWriter<Mywriter> register;
  */
 template <class T>
-class RegisterWriter
-{
-public:
-  RegisterWriter()
-  {
+class RegisterWriter {
+ public:
+  RegisterWriter() {
     static_assert(!utils::strequal(T::name(), ""), "You did not overload the name() function!");
     WriterFactory::instance().registerWriter(
-      T::name(), T::extension(),
-      [](const Projector & projector, const io::Configuration & config) -> Writer * {
-        return new T(projector, config);
-      });
+        T::name(), T::extension(), [](const Projector& projector, const io::Configuration& config) -> Writer* {
+          return new T(projector, config);
+        });
   }
 };
 
@@ -163,17 +150,14 @@ public:
  *   static RegisterParser<Myparser> register;
  */
 template <class T>
-class RegisterParser
-{
-public:
-  RegisterParser()
-  {
+class RegisterParser {
+ public:
+  RegisterParser() {
     static_assert(!utils::strequal(T::name(), ""), "You did not overload the name() function!");
     ParserFactory::instance().registerParser(
-      T::name(), T::extension(),
-      [](const Projector & projector, const io::Configuration & config) -> Parser * {
-        return new T(projector, config);
-      });
+        T::name(), T::extension(), [](const Projector& projector, const io::Configuration& config) -> Parser* {
+          return new T(projector, config);
+        });
   }
 };
 }  // namespace io_handlers

@@ -1,15 +1,15 @@
 #pragma once
+#include <boost/geometry/algorithms/intersects.hpp>
+#include <boost/geometry/algorithms/length.hpp>
+#include <boost/geometry/geometries/register/linestring.hpp>
+#include <boost/geometry/geometries/register/segment.hpp>
+
 #include "lanelet2_core/Forward.h"
 #include "lanelet2_core/geometry/BoundingBox.h"
 #include "lanelet2_core/geometry/GeometryHelper.h"
 #include "lanelet2_core/geometry/Point.h"
 #include "lanelet2_core/primitives/CompoundLineString.h"
 #include "lanelet2_core/primitives/LineString.h"
-
-#include <boost/geometry/algorithms/intersects.hpp>
-#include <boost/geometry/algorithms/length.hpp>
-#include <boost/geometry/geometries/register/linestring.hpp>
-#include <boost/geometry/geometries/register/segment.hpp>
 
 /***********************************************************************
  *                   BOOST GEOMETRY REGISTRATIONS                      *
@@ -29,10 +29,8 @@ BOOST_GEOMETRY_REGISTER_LINESTRING(lanelet::CompoundHybridLineString2d)
 BOOST_GEOMETRY_REGISTER_LINESTRING(lanelet::CompoundHybridLineString3d)
 BOOST_GEOMETRY_REGISTER_SEGMENT_TEMPLATIZED(lanelet::Segment, first, second)
 
-namespace lanelet
-{
-namespace geometry
-{
+namespace lanelet {
+namespace geometry {
 
 using boost::geometry::intersects;
 using boost::geometry::length;
@@ -54,7 +52,7 @@ double rangedLength(LineStringIterator start, LineStringIterator end);
  * Depending on the type, the result will be computed in 2d or 3d.
  */
 template <typename LineStringT>
-std::vector<double> lengthRatios(const LineStringT & lineString);
+std::vector<double> lengthRatios(const LineStringT& lineString);
 
 /**
  * Calculates the accumulated length ratios for the lines in the LineString.
@@ -66,7 +64,7 @@ std::vector<double> lengthRatios(const LineStringT & lineString);
  * The last element will aways be (near) 1
  */
 template <typename LineStringT>
-std::vector<double> accumulatedLengthRatios(const LineStringT & lineString);
+std::vector<double> accumulatedLengthRatios(const LineStringT& lineString);
 
 /**
  * Calculate the metric signed distance from p to the LineString.
@@ -82,7 +80,7 @@ std::vector<double> accumulatedLengthRatios(const LineStringT & lineString);
  * extrapolating the first or last segment.
  */
 template <typename LineString3dT>
-double signedDistance(const LineString3dT & lineString, const BasicPoint3d & p);
+double signedDistance(const LineString3dT& lineString, const BasicPoint3d& p);
 
 /**
  * Calculate the metric signed distance from p to the LineString.
@@ -98,7 +96,7 @@ double signedDistance(const LineString3dT & lineString, const BasicPoint3d & p);
  * extrapolating the first or last segment.
  */
 template <typename LineString2dT>
-double signedDistance(const LineString2dT & lineString, const BasicPoint2d & p);
+double signedDistance(const LineString2dT& lineString, const BasicPoint2d& p);
 
 /**
  * Calculate the curvature value given 3 consecutive points.
@@ -110,7 +108,7 @@ double signedDistance(const LineString2dT & lineString, const BasicPoint2d & p);
  * If any 2 of the 3 points duplicate, return infinity.
  */
 template <typename Point2dT>
-double curvature2d(const Point2dT & p1, const Point2dT & p2, const Point2dT & p3);
+double curvature2d(const Point2dT& p1, const Point2dT& p2, const Point2dT& p3);
 
 /**
  *
@@ -121,7 +119,7 @@ double curvature2d(const Point2dT & p1, const Point2dT & p2, const Point2dT & p3
  * point.
  */
 template <typename LineString2dT>
-ArcCoordinates toArcCoordinates(const LineString2dT & lineString, const BasicPoint2d & point);
+ArcCoordinates toArcCoordinates(const LineString2dT& lineString, const BasicPoint2d& point);
 
 /**
  * Returns the piecewise linearly interpolated point at the given distance.
@@ -136,8 +134,7 @@ ArcCoordinates toArcCoordinates(const LineString2dT & lineString, const BasicPoi
  * if <0).
  */
 template <typename LineStringT>
-traits::BasicPointT<traits::PointType<LineStringT>> interpolatedPointAtDistance(
-  LineStringT lineString, double dist);
+traits::BasicPointT<traits::PointType<LineStringT>> interpolatedPointAtDistance(LineStringT lineString, double dist);
 
 /**
  * @brief returns the cosest point to a position on the linestring
@@ -155,11 +152,11 @@ traits::PointType<LineStringT> nearestPointAtDistance(LineStringT lineString, do
 
 //! Get the surrounding axis-aligned bounding box in 3d
 template <typename LineString3dT>
-IfLS<LineString3dT, BoundingBox3d> boundingBox3d(const LineString3dT & lineString);
+IfLS<LineString3dT, BoundingBox3d> boundingBox3d(const LineString3dT& lineString);
 
 //! Get the surrounding axis-aligned bounding box in 2d
 template <typename LineString2dT>
-IfLS<LineString2dT, BoundingBox2d> boundingBox2d(const LineString2dT & lineString);
+IfLS<LineString2dT, BoundingBox2d> boundingBox2d(const LineString2dT& lineString);
 
 /**
  * @brief Projects the given point in 3d to the LineString.
@@ -170,11 +167,11 @@ IfLS<LineString2dT, BoundingBox2d> boundingBox2d(const LineString2dT & lineStrin
  * lineString
  */
 template <typename LineString3dT, typename = std::enable_if_t<traits::is3D<LineString3dT>()>>
-BasicPoint3d project(const LineString3dT & lineString, const BasicPoint3d & pointToProject);
+BasicPoint3d project(const LineString3dT& lineString, const BasicPoint3d& pointToProject);
 
 //! Projects the given point in 2d to the LineString.
 template <typename LineString2dT, typename = std::enable_if_t<traits::is2D<LineString2dT>()>>
-BasicPoint2d project(const LineString2dT & lineString, const BasicPoint2d & pointToProject);
+BasicPoint2d project(const LineString2dT& lineString, const BasicPoint2d& pointToProject);
 /**
  * @brief Computes the projected points on the two linestrings for the shortest
  * distance
@@ -182,8 +179,8 @@ BasicPoint2d project(const LineString2dT & lineString, const BasicPoint2d & poin
  * First element of the pair is located on l1, second on l2
  */
 template <typename LineString3dT>
-IfLS<LineString3dT, std::pair<BasicPoint3d, BasicPoint3d>> projectedPoint3d(
-  const LineString3dT & l1, const LineString3dT & l2);
+IfLS<LineString3dT, std::pair<BasicPoint3d, BasicPoint3d>> projectedPoint3d(const LineString3dT& l1,
+                                                                            const LineString3dT& l2);
 
 /**
  * @brief test whether two linestrings intersect in 3d.
@@ -193,9 +190,8 @@ IfLS<LineString3dT, std::pair<BasicPoint3d, BasicPoint3d>> projectedPoint3d(
  * as intersecting (in m)
  */
 template <typename LineString3dT>
-IfLS<LineString3dT, bool> intersects3d(
-  const LineString3dT & linestring, const LineString3dT & otherLinestring,
-  double heightTolerance = 3.);
+IfLS<LineString3dT, bool> intersects3d(const LineString3dT& linestring, const LineString3dT& otherLinestring,
+                                       double heightTolerance = 3.);
 
 /**
  * @brief inverts the two linestrings such that they are parallel
@@ -219,31 +215,28 @@ template <typename LineString1T, typename LineString2T>
 std::pair<LineString1T, LineString2T> align(LineString1T left, LineString2T right);
 
 /**
- * @brief create a point by moving laterally arcCoords.distance from the linestring point at
- * arcCoords.length
+ * @brief create a point by moving laterally arcCoords.distance from the linestring point at arcCoords.length
  * @param lineString line string of which an offset point is generated
- * @param arcCoords the coordinates the resulting point has (arcLength.distance > 0 creates a point
- * on the left)
+ * @param arcCoords the coordinates the resulting point has (arcLength.distance > 0 creates a point on the left)
  */
 template <typename LineString2dT>
-BasicPoint2d fromArcCoordinates(const LineString2dT & lineString, const ArcCoordinates & arcCoords);
+BasicPoint2d fromArcCoordinates(const LineString2dT& lineString, const ArcCoordinates& arcCoords);
 
 /**
- * @brief create a linestring that is offset to the original one. Guarantees no self-intersections
- * and no inversions in the result.
+ * @brief create a linestring that is offset to the original one. Guarantees no self-intersections and no inversions in
+ * the result.
  * @param lineString linestring to offset
  * @param distance offset distance (left = positive)
  * @throws InvalidInpuError if the linestring has less than 2 points
  * @throws GeometryError if the linestring is partially inverted after applying offset
  *
- * @details The offset is generated by shifting points of the line string and making a new line
- * string from them. The distance of any points on the generated line string is guaranteed to be
- * between 1 and sqrt(2) times the specified offset distance. Notice that the reversed case is not
- * true. On angles exceeding 90 degrees, a new point is introduced to the resulting line string to
- * fulfill this guarantee.
+ * @details The offset is generated by shifting points of the line string and making a new line string from them. The
+ * distance of any points on the generated line string is guaranteed to be between 1 and sqrt(2) times the specified
+ * offset distance. Notice that the reversed case is not true. On angles exceeding 90 degrees, a new point is introduced
+ * to the resulting line string to fulfill this guarantee.
  */
 template <typename LineString2dT>
-BasicLineString2d offset(const LineString2dT & lineString, double distance);
+BasicLineString2d offset(const LineString2dT& lineString, double distance);
 
 /**
  * @brief create a linestring that is offset to the original one.
@@ -253,52 +246,46 @@ BasicLineString2d offset(const LineString2dT & lineString, double distance);
  * @throws InvalidInpuError if the linestring has less than 2 points
  * @throws GeometryError if the linestring is partially inverted after applying offset
  *
- * @details The offset is generated by shifting points of the line string and making a new line
- * string from them. No exception is thrown when
+ * @details The offset is generated by shifting points of the line string and making a new line string from them. No
+ * exception is thrown when
  */
 template <typename LineString2dT>
-BasicLineString2d offsetNoThrow(const LineString2dT & lineString, double distance);
+BasicLineString2d offsetNoThrow(const LineString2dT& lineString, double distance);
 
 /**
- * @brief find the segment on a 3d line string that is closest to a given point, determined by
- * boost::geometry::distance
+ * @brief find the segment on a 3d line string that is closest to a given point, determined by boost::geometry::distance
  * @param lineString the line string the distance function is evaluated on
  * @param pointToProject 3d point that is projected on to the linestring
  * @returns a new segment that is identical to the closest one on the line string
  */
 template <typename LineString3dT, typename = std::enable_if_t<traits::is3D<LineString3dT>()>>
-Segment<traits::PointType<LineString3dT>> closestSegment(
-  const LineString3dT & lineString, const BasicPoint3d & pointToProject);
+Segment<traits::PointType<LineString3dT>> closestSegment(const LineString3dT& lineString,
+                                                         const BasicPoint3d& pointToProject);
 /**
- * @brief find the segment on a 2d line string that is closest to a given point, determined by
- * boost::geometry::distance
+ * @brief find the segment on a 2d line string that is closest to a given point, determined by boost::geometry::distance
  * @param lineString the line string the distance function is evaluated on
  * @param pointToProject 2d point that is projected on to the linestring
  * @returns a new segment that is identical to the closest one on the line string
  */
 template <typename LineString2dT, typename = std::enable_if_t<traits::is2D<LineString2dT>()>>
-Segment<traits::PointType<LineString2dT>> closestSegment(
-  const LineString2dT & lineString, const BasicPoint2d & pointToProject);
+Segment<traits::PointType<LineString2dT>> closestSegment(const LineString2dT& lineString,
+                                                         const BasicPoint2d& pointToProject);
 
 /**
- * @brief find the segment on a 2d line string that is closest to a given point, determined by
- * boost::geometry::distance
+ * @brief find the segment on a 2d line string that is closest to a given point, determined by boost::geometry::distance
  * @param lineString the line string the distance function is evaluated on
  * @param pointToProject 2d point that is projected on to the linestring
  * @returns a new segment that is identical to the closest one on the line string
  */
-Segment<BasicPoint2d> closestSegment(
-  const BasicLineString2d & lineString, const BasicPoint2d & pointToProject);
+Segment<BasicPoint2d> closestSegment(const BasicLineString2d& lineString, const BasicPoint2d& pointToProject);
 
 /**
- * @brief find the segment on a 3d line string that is closest to a given point, determined by
- * boost::geometry::distance
+ * @brief find the segment on a 3d line string that is closest to a given point, determined by boost::geometry::distance
  * @param lineString the line string the distance function is evaluated on
  * @param pointToProject 3d point that is projected on to the linestring
  * @returns a new segment that is identical to the closest one on the line string
  */
-Segment<BasicPoint3d> closestSegment(
-  const BasicLineString3d & lineString, const BasicPoint3d & pointToProject);
+Segment<BasicPoint3d> closestSegment(const BasicLineString3d& lineString, const BasicPoint3d& pointToProject);
 }  // namespace geometry
 }  // namespace lanelet
 
