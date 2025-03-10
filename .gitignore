@@ -2,3 +2,4 @@
 build
 install
 .temp.git
+__pycache__

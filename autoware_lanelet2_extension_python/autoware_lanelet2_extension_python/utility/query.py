@@ -43,6 +43,7 @@ def getLaneletsWithinRange(lanelets, point, rng):
         point: Either lanelet2.core.BasicPoint2d or numpy array [x,y,z]
         rng: Search radius
     """
+    rng = float(rng)
     if isinstance(point, np.ndarray):
         return _utility_cpp.getLaneletsWithinRange_point(lanelets, np.array(point, dtype=np.double).tobytes(), rng)
     if isinstance(point, lanelet2.core.BasicPoint2d):
